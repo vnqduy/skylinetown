@@ -722,6 +722,21 @@
       const h = (d === 3 ? (44 + lv * 21) : d === 2 ? (24 + lv * 10) : (11 + lv * 3.8)) * scaleY;
       drawIsoBox(wx, wy + 2, 0.80, 0.80, h, '#faf5ec', '#efe4d3', '#d7cab6', night, { rows: Math.floor(h / 7.5), cols: 2 });
     } else if (b.zoneType === 'C') {
+      if (window.SkylineCom && window.SkylineCom.drawCommercial) {
+        window.SkylineCom.drawCommercial(ctx, {
+          drawIsoBox,
+          drawGableRoof,
+          drawDiamond,
+          drawFootprint,
+          drawCastShadow,
+          drawGlow,
+          tileHash,
+          HALF_W,
+          HALF_H,
+          showMicro
+        }, b, tx, ty, wx, wy, night);
+        return;
+      }
       const palettes = [
         ['#e6f2f6', '#a8cadb', '#81a8be'], // Sea glass
         ['#e5f2ee', '#9ccbc0', '#77ab9f'], // Coastal mint glass

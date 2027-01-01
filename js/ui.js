@@ -188,6 +188,10 @@
           const arch = window.SkylineRes.getResArchetype(t.building, t.x, t.y);
           name = `${arch.name} (${dNames[t.building.density]})`;
           rows.push(['Zone', 'Residential']);
+        } else if (t.building.zoneType === 'C' && window.SkylineCom && window.SkylineCom.getComArchetype) {
+          const arch = window.SkylineCom.getComArchetype(t.building, t.x, t.y);
+          name = `${arch.name} (${dNames[t.building.density]})`;
+          rows.push(['Zone', 'Commercial']);
         } else {
           name = `${zNames[t.building.zoneType]} (${dNames[t.building.density]})`;
         }
