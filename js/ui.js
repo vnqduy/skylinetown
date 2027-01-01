@@ -184,7 +184,13 @@
       if (t.building.kind === 'zone') {
         const zNames = { R: 'Residential', C: 'Commercial', I: 'Industrial' };
         const dNames = { 1: 'Low', 2: 'Mid', 3: 'High' };
-        name = `${zNames[t.building.zoneType]} (${dNames[t.building.density]})`;
+        if (t.building.zoneType === 'R' && window.SkylineRes && window.SkylineRes.getResArchetype) {
+          const arch = window.SkylineRes.getResArchetype(t.building, t.x, t.y);
+          name = `${arch.name} (${dNames[t.building.density]})`;
+          rows.push(['Zone', 'Residential']);
+        } else {
+          name = `${zNames[t.building.zoneType]} (${dNames[t.building.density]})`;
+        }
         rows.push(['Level', `Lv ${t.building.level} / 3`]);
       } else {
         const def = BUILDINGS[t.building.id];

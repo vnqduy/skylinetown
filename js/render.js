@@ -695,7 +695,7 @@
     ctx.restore();
   }
 
-  function drawZoneBuilding(b, wx, wy, night) {
+  function drawZoneBuilding(b, wx, wy, night, tx = 0, ty = 0) {
     const bounce = b.popBounce ? Math.sin(b.popBounce * Math.PI) * 0.18 : 0;
     const scaleY = 1 + bounce;
     const d = b.density || 1;
@@ -704,51 +704,23 @@
     const showMicro = State.cam.zoom >= 0.65;
 
     if (b.zoneType === 'R') {
-      // Nordic / Coastal Pastel residential palettes (top, left sunlit, right shaded)
-      const wallPalettes = [
-        ['#faf5ec', '#f0e5d5', '#d8cbb8'], // Warm cream plaster
-        ['#f5e4d8', '#e8cfc0', '#d0b5a4'], // Soft blush stucco
-        ['#e9eff1', '#d6e2e6', '#bacbd2'], // Mist coastal blue
-        ['#f2ebd9', '#e5dabf', '#cbbda0']  // Butter sandstone
-      ];
-      const roofPalettes = [
-        ['#db8569', '#c46f53', '#eadcca'], // Terracotta
-        ['#6c8194', '#55697c', '#e6ecee'], // Nordic slate
-        ['#cf7b66', '#b5634f', '#f0e4d6'], // Burnt clay
-        ['#7a9b88', '#628170', '#eef0e8']  // Sage copper
-      ];
-      const wp = wallPalettes[v % wallPalettes.length];
-      const rp = roofPalettes[(v + d) % roofPalettes.length];
-
-      if (d === 1) {
-        // Cozy cottage with pitched gable roof & tiny chimney
-        const h = (11 + lv * 3.8) * scaleY;
-        drawFootprint(wx, wy + 1, 0.90, 0.90, '#c8d6be', 'rgba(72,96,74,0.12)', 0.6);
-        drawIsoBox(wx, wy + 2, 0.72, 0.72, h, wp[0], wp[1], wp[2], night, { rows: 1 + (lv >= 2 ? 1 : 0), cols: 2 });
-        drawGableRoof(wx, wy + 2, 0.72, 0.72, h, 8.5 * scaleY, rp[0], rp[1], wp[2]);
-        if (showMicro && v % 2 === 0) {
-          drawIsoBox(wx + 6, wy - h + 2, 0.14, 0.14, 7, '#e2d7c8', '#c8b8a4', '#ad9c89', 0, null, { noShadow: true });
-        }
-        if (showMicro && night > 0.35) {
-          drawGlow(wx, wy - h * 0.45 + 14, 10, `rgba(255, 224, 146, ${0.22 * night})`);
-        }
-      } else if (d === 2) {
-        // Nordic townhouse / mid-rise apartments with cornice & rooftop garden
-        const h = (24 + lv * 10) * scaleY;
-        drawIsoBox(wx, wy + 2, 0.84, 0.84, h, wp[0], wp[1], wp[2], night, { rows: Math.floor(h / 7.5), cols: 3 });
-        // Roof parapet + garden terrace
-        drawDiamond(wx, wy + 2 - h + (0.84 - 0.58) * HALF_H, HALF_W * 0.58, HALF_H * 0.58, '#87b88d');
-        if (showMicro && lv >= 2) {
-          drawIsoBox(wx, wy + 2 - h + (0.84 - 0.34) * HALF_H, 0.34, 0.34, 6 * scaleY, rp[0], rp[1], rp[2], 0, null, { noShadow: true });
-        }
-      } else {
-        // Sleek pastel coastal tower with stepped terrace & greenery
-        const h = (44 + lv * 21) * scaleY;
-        drawIsoBox(wx, wy + 2, 0.86, 0.86, h, wp[0], wp[1], wp[2], night, { rows: Math.floor(h / 7.5), cols: 3 });
-        const topH = 14 * scaleY;
-        drawIsoBox(wx, wy + 2 - h + (0.86 - 0.58) * HALF_H, 0.58, 0.58, topH, '#faf7f2', wp[1], wp[2], night, { rows: 2, cols: 2 }, { noShadow: true });
-        drawDiamond(wx, wy + 2 - h - topH + (0.86 - 0.38) * HALF_H, HALF_W * 0.38, HALF_H * 0.38, '#83b88d');
+      if (window.SkylineRes && window.SkylineRes.drawResidential) {
+        window.SkylineRes.drawResidential(ctx, {
+          drawIsoBox,
+          drawGableRoof,
+          drawDiamond,
+          drawFootprint,
+          drawCastShadow,
+          drawGlow,
+          tileHash,
+          HALF_W,
+          HALF_H,
+          showMicro
+        }, b, tx, ty, wx, wy, night);
+        return;
       }
+      const h = (d === 3 ? (44 + lv * 21) : d === 2 ? (24 + lv * 10) : (11 + lv * 3.8)) * scaleY;
+      drawIsoBox(wx, wy + 2, 0.80, 0.80, h, '#faf5ec', '#efe4d3', '#d7cab6', night, { rows: Math.floor(h / 7.5), cols: 2 });
     } else if (b.zoneType === 'C') {
       const palettes = [
         ['#e6f2f6', '#a8cadb', '#81a8be'], // Sea glass
@@ -1400,7 +1372,7 @@
           const bh = b.h || 1;
           if (x === anc.x + bw - 1 && y === anc.y + bh - 1) {
             const aw = isoToWorld(anc.x, anc.y);
-            if (b.kind === 'zone') drawZoneBuilding(b, aw.x, aw.y, night);
+            if (b.kind === 'zone') drawZoneBuilding(b, aw.x, aw.y, night, anc.x, anc.y);
             else drawSpecialBuilding(anc, aw.x, aw.y, night);
           }
         }
