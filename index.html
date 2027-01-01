@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SkylineTown — City Builder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-day">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top HUD Bar -->
+  <header class="hud-top glass">
+    <div class="hud-group hud-brand">
+      <div class="logo-dot"></div>
+      <input id="cityNameInput" class="city-name" type="text" value="SkylineTown" maxlength="24" title="Đổi tên thành phố" />
+      <span id="modeBadge" class="badge badge-sandbox" title="Chuyển chế độ Sandbox / Kinh tế">Sandbox</span>
+    </div>
+
+    <div class="hud-group hud-stats">
+      <div class="stat-pill" title="Dân số">
+        <span class="stat-ico">👥</span>
+        <span id="statPop">0</span>
+      </div>
+      <div class="stat-pill" title="Độ hạnh phúc">
+        <span class="stat-ico">😊</span>
+        <span id="statHappy">0%</span>
+      </div>
+      <div class="stat-pill" title="Độ thông thoáng giao thông">
+        <span class="stat-ico">🚗</span>
+        <span id="statTraffic">100%</span>
+      </div>
+      <div class="stat-pill" title="Phủ sóng công cộng & hành khách">
+        <span class="stat-ico">🚇</span>
+        <span id="statTransit">0%</span>
+      </div>
+      <div class="stat-pill" title="Chỉ số môi trường (ít ô nhiễm)">
+        <span class="stat-ico">🌿</span>
+        <span id="statEnv">100%</span>
+      </div>
+      <div class="stat-pill stat-money" id="moneyPill" title="Ngân sách thành phố">
+        <span class="stat-ico">💰</span>
+        <span id="statMoney">∞</span>
+      </div>
+    </div>
+
+    <div class="hud-group hud-actions">
+      <div class="seg-group" id="speedGroup" title="Tốc độ mô phỏng">
+        <button data-speed="0" title="Tạm dừng (Space)">⏸</button>
+        <button data-speed="1" class="active" title="Bình thường">1×</button>
+        <button data-speed="2" title="Nhanh">2×</button>
+      </div>
+      <div class="seg-group" id="timeGroup" title="Thời gian trong ngày">
+        <button data-time="day" title="Ban ngày">☀️</button>
+        <button data-time="sunset" title="Hoàng hôn">🌇</button>
+        <button data-time="night" title="Ban đêm">🌙</button>
+        <button data-time="auto" class="active" title="Tự động">🔄</button>
+      </div>
+      <div class="seg-group" id="weatherGroup" title="Thời tiết">
+        <button data-weather="clear" title="Quang đãng">🌤</button>
+        <button data-weather="rain" title="Mưa">🌧</button>
+        <button data-weather="fog" title="Sương mù">🌫</button>
+        <button data-weather="auto" class="active" title="Tự động">A</button>
+      </div>
+      <button class="icon-btn" id="btnTransit" title="Quản lý tuyến Bus / Metro">🚌</button>
+      <button class="icon-btn" id="btnCharts" title="Biểu đồ lịch sử">📈</button>
+      <button class="icon-btn" id="btnEconomy" title="Chế độ Kinh tế & Thuế">📊</button>
+      <button class="icon-btn" id="btnExpand" title="Mở rộng bản đồ">🗺</button>
+      <button class="icon-btn" id="btnNewMap" title="Tạo bản đồ mới">✨</button>
+      <button class="icon-btn" id="btnExport" title="Xuất ảnh PNG">📸</button>
+      <button class="icon-btn" id="btnAudio" title="Bật/tắt âm thanh">🔊</button>
+    </div>
+  </header>
+
+  <!-- Left Overlay Switcher -->
+  <aside class="overlay-bar glass" id="overlayBar" aria-label="Lớp bản đồ"></aside>
+
+  <!-- Floating Status Toast -->
+  <div id="toast" class="toast glass hidden"></div>
+
+  <!-- Active Tool Hint (shows rotation/line hint when applicable) -->
+  <div id="toolHint" class="tool-hint glass hidden"></div>
+
+  <!-- Tile / Building Inspector Card -->
+  <section id="inspectCard" class="inspect-card glass hidden">
+    <div class="card-head">
+      <strong id="inspectTitle">Ô đất</strong>
+      <button class="close-btn" id="inspectClose">✕</button>
+    </div>
+    <div id="inspectBody" class="card-body"></div>
+  </section>
+
+  <!-- Drawers / Modals -->
+  <section id="transitDrawer" class="drawer glass hidden">
+    <div class="card-head">
+      <strong>Tuyến công cộng (Bus / Metro)</strong>
+      <button class="close-btn" data-close="transitDrawer">✕</button>
+    </div>
+    <div class="card-body">
+      <div class="transit-create">
+        <select id="newLineType">
+          <option value="bus">🚌 Tuyến Bus</option>
+          <option value="metro">🚇 Tuyến Metro</option>
+        </select>
+        <input id="newLineName" type="text" placeholder="Tên tuyến (vd: Tuyến 01)" maxlength="20" />
+        <button class="btn-primary" id="btnCreateLine">+ Tạo tuyến</button>
+      </div>
+      <div id="lineBuildBanner" class="banner hidden"></div>
+      <div id="transitLinesList" class="lines-list"></div>
+    </div>
+  </section>
+
+  <section id="chartsDrawer" class="drawer drawer-wide glass hidden">
+    <div class="card-head">
+      <strong>Biểu đồ lịch sử phát triển</strong>
+      <button class="close-btn" data-close="chartsDrawer">✕</button>
+    </div>
+    <div class="card-body">
+      <div class="charts-grid" id="chartsGrid">
+        <div class="chart-box"><span>Dân số</span><canvas id="chartPop" width="240" height="84"></canvas></div>
+        <div class="chart-box"><span>Hạnh phúc (%)</span><canvas id="chartHappy" width="240" height="84"></canvas></div>
+        <div class="chart-box"><span>Ô nhiễm (%)</span><canvas id="chartPoll" width="240" height="84"></canvas></div>
+        <div class="chart-box"><span>Hành khách công cộng</span><canvas id="chartRiders" width="240" height="84"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="economyDrawer" class="drawer glass hidden">
+    <div class="card-head">
+      <strong>Kinh tế & Chính sách</strong>
+      <button class="close-btn" data-close="economyDrawer">✕</button>
+    </div>
+    <div class="card-body">
+      <div class="econ-mode-row">
+        <span>Chế độ chơi</span>
+        <button id="btnToggleEconomy" class="btn-primary">Chuyển sang Kinh tế</button>
+      </div>
+      <div class="econ-summary" id="econSummary"></div>
+      <div class="tax-sliders">
+        <label>Thuế Dân cư (R): <b id="taxRVal">9%</b>
+          <input type="range" id="taxR" min="0" max="20" value="9" />
+        </label>
+        <label>Thuế Thương mại (C): <b id="taxCVal">9%</b>
+          <input type="range" id="taxC" min="0" max="20" value="9" />
+        </label>
+        <label>Thuế Công nghiệp (I): <b id="taxIVal">9%</b>
+          <input type="range" id="taxI" min="0" max="20" value="9" />
+        </label>
+      </div>
+      <div class="demand-bars">
+        <div class="demand-item"><span>R</span><div class="bar"><i id="demR"></i></div></div>
+        <div class="demand-item"><span>C</span><div class="bar"><i id="demC"></i></div></div>
+        <div class="demand-item"><span>I</span><div class="bar"><i id="demI"></i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Expand Map -->
+  <div id="expandModal" class="modal-backdrop hidden">
+    <div class="modal glass">
+      <div class="card-head">
+        <strong>Mở rộng bản đồ</strong>
+        <button class="close-btn" data-close="expandModal">✕</button>
+      </div>
+      <div class="card-body">
+        <p id="expandInfo">Kích thước hiện tại: 64×64 (4×4 chunk)</p>
+        <p class="muted">Mỗi lần mở rộng thêm <b>+16 ô</b> (1 vành chunk) quanh toàn thành phố, giữ nguyên toàn bộ công trình, đường, hầm và tuyến công cộng.</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" data-close="expandModal">Hủy</button>
+          <button class="btn-primary" id="btnConfirmExpand">Mở rộng +16 ô</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: New Map -->
+  <div id="newMapModal" class="modal-backdrop hidden">
+    <div class="modal glass">
+      <div class="card-head">
+        <strong>Tạo bản đồ mới</strong>
+        <button class="close-btn" data-close="newMapModal">✕</button>
+      </div>
+      <div class="card-body">
+        <label class="field-label">Địa hình:
+          <select id="presetSelect">
+            <option value="river_valley">Thung lũng sông</option>
+            <option value="coastal_bay">Vịnh ven biển</option>
+            <option value="twin_islands">Đảo đôi</option>
+            <option value="flat_plain">Đồng bằng</option>
+          </select>
+        </label>
+        <label class="field-label">Kích thước khởi đầu:
+          <select id="sizeSelect">
+            <option value="48">48×48 (Nhẹ)</option>
+            <option value="64" selected>64×64 (Tiêu chuẩn)</option>
+            <option value="80">80×80 (Lớn)</option>
+          </select>
+        </label>
+        <label class="field-check">
+          <input type="checkbox" id="chkStarterTown" checked />
+          Tạo sẵn một khu phố mẫu để ngắm ngay
+        </label>
+        <div class="modal-actions">
+          <button class="btn-secondary" data-close="newMapModal">Hủy</button>
+          <button class="btn-primary" id="btnConfirmNewMap">Tạo mới</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Tool Dock -->
+  <footer class="hud-bottom glass">
+    <div class="dock-tabs" id="dockTabs"></div>
+    <div class="dock-tools" id="dockTools"></div>
+  </footer>
+
+  <!-- Minimap -->
+  <div class="minimap-wrap glass">
+    <div class="minimap-head">
+      <span id="mapSizeLabel">64×64</span>
+      <span id="saveIndicator">● Đã lưu</span>
+    </div>
+    <canvas id="minimapCanvas" width="144" height="144"></canvas>
+  </div>
+
+  <!-- Zero-build classic script modules (order matters) -->
+  <script src="js/registry.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/terrain.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
