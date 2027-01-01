@@ -338,6 +338,7 @@
     UI.init();
     setupInput(canvas, miniCanvas);
     Sim.recomputeFields();
+    Sim.syncTransitVehicles();
     Sim.pushHistory();
     UI.syncTopHUD();
 

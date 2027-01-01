@@ -4,7 +4,7 @@
  * multi-density skyscrapers, 2x2/3x3 landmarks, 10 data overlays, weather, minimap.
  */
 (function () {
-  const { State, getTile, inBounds } = window.SkylineState;
+  const { State, getTile, getAnchorTile, inBounds } = window.SkylineState;
   const { ROADS, BUILDINGS, getToolDef } = window.SkylineRegistry;
 
   const TILE_W = 64;
@@ -16,6 +16,8 @@
   let ctx = null;
   let miniCanvas = null;
   let miniCtx = null;
+  let miniBgCanvas = null;
+  let miniBgCtx = null;
   let hoverTile = null;
   let selectedTile = null;
   let rainDrops = [];
@@ -25,6 +27,12 @@
     ctx = canvas.getContext('2d');
     miniCanvas = minimapCanvas;
     miniCtx = minimapCanvas.getContext('2d');
+    if (typeof document !== 'undefined' && document.createElement) {
+      miniBgCanvas = document.createElement('canvas');
+      miniBgCanvas.width = miniCanvas.width || 144;
+      miniBgCanvas.height = miniCanvas.height || 144;
+      miniBgCtx = miniBgCanvas.getContext ? miniBgCanvas.getContext('2d') : null;
+    }
     resize();
     for (let i = 0; i < 120; i++) {
       rainDrops.push({ x: Math.random(), y: Math.random(), l: 10 + Math.random() * 14, s: 0.7 + Math.random() * 0.5 });
@@ -205,11 +213,18 @@
     const isBridge = t.terrain === 'water';
     const cx = wx, cy = wy + HALF_H;
 
-    // Neighbor connections
-    const hasE = !!getTile(t.x + 1, t.y)?.road;
-    const hasS = !!getTile(t.x, t.y + 1)?.road;
-    const hasW = !!getTile(t.x - 1, t.y)?.road;
-    const hasN = !!getTile(t.x, t.y - 1)?.road;
+    // Neighbor connections (including adjacent roundabouts)
+    const hasRoadLink = (nx, ny) => {
+      const nt = getTile(nx, ny);
+      if (!nt) return false;
+      if (nt.road) return true;
+      const anc = getAnchorTile(nx, ny);
+      return !!(anc && anc.building && BUILDINGS[anc.building.id]?.isRoundabout);
+    };
+    const hasE = hasRoadLink(t.x + 1, t.y);
+    const hasS = hasRoadLink(t.x, t.y + 1);
+    const hasW = hasRoadLink(t.x - 1, t.y);
+    const hasN = hasRoadLink(t.x, t.y - 1);
 
     // Base sidewalk / bridge deck
     drawDiamond(wx, wy, HALF_W, HALF_H, isBridge ? '#c8c3b8' : (rd.sidewalk || '#d8dad6'));
@@ -376,11 +391,11 @@
       const baseH = d === 3 ? (42 + lv * 24) : d === 2 ? (22 + lv * 12) : (12 + lv * 5);
       const h = baseH * scaleY;
       drawIsoBox(wx, wy + 2, 0.84, 0.84, h, p[0], p[1], p[2], night, { rows: Math.floor(h / 7), cols: d >= 2 ? 3 : 2 });
-      // Rooftop garden or parapet
+      // Rooftop garden or pitched roof (properly centered on 0.84 box top)
       if (d >= 2 && lv >= 2) {
-        drawDiamond(wx, wy + 2 - h, HALF_W * 0.56, HALF_H * 0.56, '#7bc48a');
+        drawDiamond(wx, wy + 2 - h + (0.84 - 0.56) * HALF_H, HALF_W * 0.56, HALF_H * 0.56, '#7bc48a');
       } else if (d === 1) {
-        drawDiamond(wx, wy + 2 - h, HALF_W * 0.72, HALF_H * 0.72, '#d87d63');
+        drawDiamond(wx, wy + 2 - h + (0.84 - 0.68) * HALF_H, HALF_W * 0.68, HALF_H * 0.68, '#d87d63');
       }
     } else if (b.zoneType === 'C') {
       const palettes = [
@@ -393,25 +408,25 @@
       const baseH = d === 3 ? (56 + lv * 28) : d === 2 ? (26 + lv * 14) : (14 + lv * 6);
       const h = baseH * scaleY;
       drawIsoBox(wx, wy + 2, 0.86, 0.86, h, p[0], p[1], p[2], night, { rows: Math.floor(h / 7), cols: 3, dayColor: 'rgba(235,250,255,0.85)' });
-      // Setback crown for skyscrapers
+      // Setback crown centered on skyscraper roof
       if (d === 3 && lv >= 2) {
-        drawIsoBox(wx, wy + 2 - h, 0.52, 0.52, 16 * scaleY, '#f0f7ff', '#9fc8ea', '#76a4cc', night, { rows: 2, cols: 2 });
+        drawIsoBox(wx, wy + 2 - h + (0.86 - 0.52) * HALF_H, 0.52, 0.52, 16 * scaleY, '#f0f7ff', '#9fc8ea', '#76a4cc', night, { rows: 2, cols: 2 });
       }
       if (night > 0.3 && d >= 2) {
         ctx.fillStyle = '#fef08a';
         ctx.beginPath();
-        ctx.arc(wx, wy - h - (d === 3 && lv >= 2 ? 17 : 2), 2.2, 0, Math.PI * 2);
+        ctx.arc(wx, wy + 2 - h + 0.86 * HALF_H - (d === 3 && lv >= 2 ? 18 : 2), 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
     } else {
       // Clean industrial / solar workshop
       const h = (d === 3 ? 28 : d === 2 ? 20 : 14) * scaleY;
       drawIsoBox(wx, wy + 2, 0.88, 0.88, h, '#d7dee3', '#b8c3cc', '#98a6b2', night, { rows: 1, cols: 2 });
-      // Solar panels on roof
-      drawDiamond(wx, wy + 2 - h, HALF_W * 0.52, HALF_H * 0.52, '#3b6fa8');
+      // Solar panels centered on roof
+      drawDiamond(wx, wy + 2 - h + (0.88 - 0.54) * HALF_H, HALF_W * 0.54, HALF_H * 0.54, '#3b6fa8');
       if (d >= 2) {
         // Clean small vent stack
-        drawIsoBox(wx + 12, wy - h + 6, 0.16, 0.16, 12, '#e2e8f0', '#cbd5e1', '#94a3b8');
+        drawIsoBox(wx + 8, wy - h + 8, 0.16, 0.16, 12, '#e2e8f0', '#cbd5e1', '#94a3b8');
       }
     }
   }
@@ -450,14 +465,14 @@
         break;
       }
       case 'bus_stop': {
-        drawIsoBox(cx, cy - 6, 0.5, 0.3, 12, '#fbbf24', '#f59e0b', '#d97706');
+        drawIsoBox(wx, wy + 8, 0.48, 0.48, 11, '#fbbf24', '#f59e0b', '#d97706');
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(cx - 2, cy - 22, 4, 4);
+        ctx.fillRect(cx - 2, cy - 16, 4, 4);
         break;
       }
       case 'metro_station': {
-        drawIsoBox(cx, wy + 2, 0.85, 0.85, 22, '#93c5fd', '#60a5fa', '#3b82f6', night, { rows: 2, cols: 3 });
-        drawIsoBox(cx, wy - 20, 0.65, 0.45, 5, '#1e3a8a', '#2563eb', '#1d4ed8');
+        drawIsoBox(wx, wy + 2, 0.85, 0.85, 22, '#93c5fd', '#60a5fa', '#3b82f6', night, { rows: 2, cols: 3 });
+        drawIsoBox(wx, wy + 2 - 22 + (0.85 - 0.55) * HALF_H, 0.55, 0.55, 5, '#1e3a8a', '#2563eb', '#1d4ed8');
         break;
       }
       case 'grand_station': {
@@ -561,10 +576,10 @@
       case 'water_tower':
         ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(cx - 6, cy + 2); ctx.lineTo(cx - 4, cy - 22);
-        ctx.moveTo(cx + 6, cy + 2); ctx.lineTo(cx + 4, cy - 22);
+        ctx.moveTo(cx - 6, cy + 2); ctx.lineTo(cx - 4, cy - 18);
+        ctx.moveTo(cx + 6, cy + 2); ctx.lineTo(cx + 4, cy - 18);
         ctx.stroke();
-        drawIsoBox(cx, cy - 32, 0.5, 0.5, 14, '#7dd3fc', '#38bdf8', '#0284c7');
+        drawIsoBox(wx, wy + 8 - 18, 0.5, 0.5, 14, '#7dd3fc', '#38bdf8', '#0284c7');
         break;
       case 'water_pump':
         drawIsoBox(wx, wy + 2, 0.84, 0.84, 18, '#bae6fd', '#38bdf8', '#0369a1');
@@ -580,10 +595,17 @@
   function drawElevatedRail(t, wx, wy) {
     const cx = wx, cy = wy + HALF_H;
     const elev = 22;
-    const hasE = !!(getTile(t.x + 1, t.y)?.rail || getTile(t.x + 1, t.y)?.building?.stopType === 'metro');
-    const hasS = !!(getTile(t.x, t.y + 1)?.rail || getTile(t.x, t.y + 1)?.building?.stopType === 'metro');
-    const hasW = !!(getTile(t.x - 1, t.y)?.rail || getTile(t.x - 1, t.y)?.building?.stopType === 'metro');
-    const hasN = !!(getTile(t.x, t.y - 1)?.rail || getTile(t.x, t.y - 1)?.building?.stopType === 'metro');
+    const hasRailAt = (nx, ny) => {
+      const nt = getTile(nx, ny);
+      if (!nt) return false;
+      if (nt.rail) return true;
+      const anc = getAnchorTile(nx, ny);
+      return !!(anc && anc.building?.stopType === 'metro');
+    };
+    const hasE = hasRailAt(t.x + 1, t.y);
+    const hasS = hasRailAt(t.x, t.y + 1);
+    const hasW = hasRailAt(t.x - 1, t.y);
+    const hasN = hasRailAt(t.x, t.y - 1);
 
     // Pillar
     if ((t.x + t.y) % 2 === 0 || t.terrain === 'water') {
@@ -758,7 +780,7 @@
       ctx.fill();
     }
 
-    // 3. Trees & Buildings (depth sorted)
+    // 3. Trees & Buildings (proper front-corner depth sort for 1x1, 2x2 & 3x3 structures)
     for (let y = minY; y <= maxY; y++) {
       for (let x = minX; x <= maxX; x++) {
         const t = State.tiles[y][x];
@@ -775,9 +797,17 @@
             ctx.beginPath(); ctx.arc(w.x + 5, w.y + HALF_H - 2, 2, 0, Math.PI * 2); ctx.fill();
           }
         }
-        if (t.building) {
-          if (t.building.kind === 'zone') drawZoneBuilding(t.building, w.x, w.y, night);
-          else drawSpecialBuilding(t, w.x, w.y, night);
+        // Single-tile building draws at its own tile; multi-tile draws when reaching its frontmost corner (ax+w-1, ay+h-1)
+        const anc = t.partOf ? getTile(t.partOf.ax, t.partOf.ay) : t;
+        if (anc && anc.building) {
+          const b = anc.building;
+          const bw = b.w || 1;
+          const bh = b.h || 1;
+          if (x === anc.x + bw - 1 && y === anc.y + bh - 1) {
+            const aw = isoToWorld(anc.x, anc.y);
+            if (b.kind === 'zone') drawZoneBuilding(b, aw.x, aw.y, night);
+            else drawSpecialBuilding(anc, aw.x, aw.y, night);
+          }
         }
         ctx.globalAlpha = 1;
       }
@@ -787,7 +817,8 @@
     for (let y = minY; y <= maxY; y++) {
       for (let x = minX; x <= maxX; x++) {
         const t = State.tiles[y][x];
-        if (!t.rail && t.building?.stopType !== 'metro') continue;
+        const anc = getAnchorTile(x, y);
+        if (!t.rail && anc?.building?.stopType !== 'metro') continue;
         const w = isoToWorld(x, y);
         drawElevatedRail(t, w.x, w.y);
       }
@@ -869,16 +900,18 @@
     const step = MW / N;
 
     if (State.dirtyMinimap) {
-      miniCtx.clearRect(0, 0, MW, MH);
+      const target = miniBgCtx || miniCtx;
+      target.clearRect(0, 0, MW, MH);
       for (let y = 0; y < N; y++) {
         for (let x = 0; x < N; x++) {
           const t = State.tiles[y][x];
           let col = '#a2d39c';
           if (t.terrain === 'water') col = '#6bbcd4';
           else if (t.terrain === 'sand') col = '#e8d6b2';
-          if (t.building) {
-            if (t.building.kind === 'zone') {
-              col = t.building.zoneType === 'R' ? '#49b870' : t.building.zoneType === 'C' ? '#4a90d9' : '#e0a54a';
+          const anc = t.partOf ? getTile(t.partOf.ax, t.partOf.ay) : t;
+          if (anc && anc.building) {
+            if (anc.building.kind === 'zone') {
+              col = anc.building.zoneType === 'R' ? '#49b870' : anc.building.zoneType === 'C' ? '#4a90d9' : '#e0a54a';
             } else {
               col = '#8b5cf6';
             }
@@ -887,24 +920,27 @@
           } else if (t.rail) {
             col = '#1d4ed8';
           }
-          miniCtx.fillStyle = col;
-          miniCtx.fillRect(Math.floor(x * step), Math.floor(y * step), Math.ceil(step), Math.ceil(step));
+          target.fillStyle = col;
+          target.fillRect(Math.floor(x * step), Math.floor(y * step), Math.ceil(step), Math.ceil(step));
         }
       }
       State.dirtyMinimap = false;
     }
 
-    // Draw subtle viewport marker dot
+    if (miniBgCanvas && miniBgCtx) {
+      miniCtx.clearRect(0, 0, MW, MH);
+      miniCtx.drawImage(miniBgCanvas, 0, 0);
+    }
+
+    // Draw subtle viewport marker
     const c = screenToIso(window.innerWidth / 2, window.innerHeight / 2);
     const px = Math.max(0, Math.min(MW, c.x * step));
     const py = Math.max(0, Math.min(MH, c.y * step));
     miniCtx.save();
     miniCtx.strokeStyle = '#ffffff';
-    miniCtx.lineWidth = 1.5;
+    miniCtx.lineWidth = 1.6;
     miniCtx.strokeRect(px - 8, py - 8, 16, 16);
     miniCtx.restore();
-    // Force refresh next frame so viewport box never trails
-    State.dirtyMinimap = true;
   }
 
   function exportPNG() {

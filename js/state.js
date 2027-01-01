@@ -167,6 +167,8 @@
           t.building ? {
             k: t.building.kind,
             id: t.building.id,
+            z: t.building.zoneType || 0,
+            d: t.building.density || 0,
             l: t.building.level || 1,
             v: t.building.variant || 0,
             w: t.building.w || 1,
@@ -264,6 +266,8 @@
             t.building = {
               kind: b.k,
               id: b.id,
+              zoneType: b.z || (t.zone ? t.zone.type : undefined),
+              density: b.d || (t.zone ? t.zone.density : 1),
               level: b.l || 1,
               variant: b.v || 0,
               w: b.w || 1,

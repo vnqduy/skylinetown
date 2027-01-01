@@ -4,7 +4,7 @@
  * custom colored Bus/Metro lines, pedestrians, evolution, economy & history charts.
  */
 (function () {
-  const { State, inBounds, getTile } = window.SkylineState;
+  const { State, inBounds, getTile, getAnchorTile } = window.SkylineState;
   const { ROADS, BUILDINGS } = window.SkylineRegistry;
 
   const DIRS = [
@@ -242,7 +242,9 @@
         const ny = cur.y + DIRS[d].dy;
         if (!inBounds(nx, ny)) continue;
         const nt = State.tiles[ny][nx];
-        const ok = useRail ? (nt.rail || nt.building?.stopType === 'metro') : isRoadPassable(nt);
+        const ok = useRail
+          ? (nt.rail || getAnchorTile(nx, ny)?.building?.stopType === 'metro')
+          : isRoadPassable(nt);
         if (!ok) continue;
         const nk = ny * State.size + nx;
         if (cameFrom.has(nk)) continue;

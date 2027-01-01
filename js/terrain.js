@@ -68,17 +68,19 @@
     return { terrain, elev, decor };
   }
 
-  function placeBuildingHelper(x, y, id) {
+  function placeBuildingHelper(x, y, id, ensureDry = false) {
     const def = BUILDINGS[id];
     if (!def) return false;
     const [w, h] = def.size || [1, 1];
     for (let dy = 0; dy < h; dy++) {
       for (let dx = 0; dx < w; dx++) {
         const t = State.tiles[y + dy]?.[x + dx];
-        if (!t || t.terrain === 'water' || t.building || t.partOf) return false;
+        if (!t || t.building || t.partOf) return false;
+        if (t.terrain === 'water' && !ensureDry) return false;
       }
     }
     const anchor = State.tiles[y][x];
+    if (ensureDry && anchor.terrain === 'water') anchor.terrain = 'grass';
     anchor.decor = null;
     anchor.zone = null;
     anchor.building = {
@@ -95,6 +97,7 @@
       for (let dx = 0; dx < w; dx++) {
         if (dx === 0 && dy === 0) continue;
         const sub = State.tiles[y + dy][x + dx];
+        if (ensureDry && sub.terrain === 'water') sub.terrain = 'grass';
         sub.decor = null;
         sub.zone = null;
         sub.partOf = { ax: x, ay: y };
@@ -134,21 +137,26 @@
     }
 
     // Utilities
-    placeBuildingHelper(ox - 1, oy + 9, 'wind_solar');
-    placeBuildingHelper(ox + 0, oy + 9, 'water_tower');
-    placeBuildingHelper(ox + 18, oy + 9, 'waste_recycle');
+    placeBuildingHelper(ox - 1, oy + 9, 'wind_solar', true);
+    placeBuildingHelper(ox + 0, oy + 9, 'water_tower', true);
+    placeBuildingHelper(ox + 18, oy + 9, 'waste_recycle', true);
 
     // Civic & Landmarks
-    placeBuildingHelper(ox + 8, oy + 9, 'park_central');
-    placeBuildingHelper(ox + 8, oy + 3, 'school');
-    placeBuildingHelper(ox + 13, oy + 3, 'hospital');
-    placeBuildingHelper(ox + 10, oy + 3, 'library');
+    placeBuildingHelper(ox + 8, oy + 9, 'park_central', true);
+    placeBuildingHelper(ox + 8, oy + 3, 'school', true);
+    placeBuildingHelper(ox + 13, oy + 3, 'hospital', true);
+    placeBuildingHelper(ox + 10, oy + 3, 'library', true);
 
-    // Transit stops
-    placeBuildingHelper(ox + 3, oy + 7, 'bus_stop');
-    placeBuildingHelper(ox + 16, oy + 7, 'bus_stop');
-    placeBuildingHelper(ox + 6, oy + 5, 'metro_station');
-    placeBuildingHelper(ox + 14, oy + 5, 'metro_station');
+    // Transit stops (guaranteed dry so starter bus & metro lines always operate)
+    const busStops = [
+      { x: ox + 3, y: oy + 7 },
+      { x: ox + 16, y: oy + 7 }
+    ].filter(s => placeBuildingHelper(s.x, s.y, 'bus_stop', true));
+
+    const metroStops = [
+      { x: ox + 6, y: oy + 5 },
+      { x: ox + 14, y: oy + 5 }
+    ].filter(s => placeBuildingHelper(s.x, s.y, 'metro_station', true));
 
     // Starter Zones (R / C / I)
     const paintZone = (x1, y1, x2, y2, type, density) => {
@@ -179,28 +187,25 @@
     paintZone(ox + 18, oy + 3, ox + 20, oy + 6, 'I', 1);
 
     // Starter sample colored bus & metro lines
-    State.transitLines = [
-      {
+    State.transitLines = [];
+    if (busStops.length >= 2) {
+      State.transitLines.push({
         id: 'line_bus_1',
         type: 'bus',
         name: 'Bus 01 (Trung tâm)',
         color: '#f59e0b',
-        stops: [
-          { x: ox + 3, y: oy + 7 },
-          { x: ox + 16, y: oy + 7 }
-        ]
-      },
-      {
+        stops: busStops
+      });
+    }
+    if (metroStops.length >= 2) {
+      State.transitLines.push({
         id: 'line_metro_1',
         type: 'metro',
         name: 'Metro M1',
         color: '#3b82f6',
-        stops: [
-          { x: ox + 6, y: oy + 5 },
-          { x: ox + 14, y: oy + 5 }
-        ]
-      }
-    ];
+        stops: metroStops
+      });
+    }
   }
 
   function generateNewMap(preset = 'river_valley', size = 64, withStarter = true) {
