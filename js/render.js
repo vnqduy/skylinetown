@@ -781,6 +781,22 @@
         }
       }
     } else {
+      if (window.SkylineInd && window.SkylineInd.drawIndustrial) {
+        window.SkylineInd.drawIndustrial(ctx, {
+          drawIsoBox,
+          drawGableRoof,
+          drawDiamond,
+          drawFootprint,
+          drawCastShadow,
+          drawGlow,
+          tileHash,
+          HALF_W,
+          HALF_H,
+          showMicro,
+          simTick: State.simTick
+        }, b, tx, ty, wx, wy, night);
+        return;
+      }
       // Clean Nordic Workshop / Solar Studio
       const h = (d === 3 ? 28 : d === 2 ? 20 : 14) * scaleY;
       drawIsoBox(wx, wy + 2, 0.88, 0.88, h, '#dfe4e6', '#c1cbd0', '#a3b0b8', night, { rows: 1, cols: 3 });
