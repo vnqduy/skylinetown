@@ -17,7 +17,7 @@
   function spend(cost) {
     if (State.mode !== 'economy') return true;
     if (State.money < cost) {
-      UI.showToast('Không đủ ngân sách!');
+      UI.showToast('Not enough funds!');
       return false;
     }
     State.money -= cost;
@@ -35,7 +35,7 @@
       const anchor = getAnchorTile(gx, gy);
       if (line && anchor && anchor.building?.isStop) {
         if (anchor.building.stopType !== line.type) {
-          UI.showToast(`Cần chọn đúng ${line.type === 'metro' ? 'Ga Metro' : 'Trạm buýt'}!`);
+          UI.showToast(`Please select a ${line.type === 'metro' ? 'Metro Station' : 'Bus Stop'}!`);
           return;
         }
         const exists = line.stops.some(s => s.x === anchor.x && s.y === anchor.y);
@@ -178,11 +178,11 @@
         for (let dx = 0; dx < fw; dx++) {
           const sub = getTile(gx + dx, gy + dy);
           if (!sub || sub.terrain === 'water' || sub.building || sub.partOf) {
-            UI.showToast(`Cần vùng đất trống ${fw}×${fh} ô!`);
+            UI.showToast(`Needs ${fw}×${fh} clear land tiles!`);
             return;
           }
           if (sub.road && !def.isRoundabout) {
-            UI.showToast('Không thể đặt đè lên đường!');
+            UI.showToast('Cannot place on top of a road!');
             return;
           }
         }

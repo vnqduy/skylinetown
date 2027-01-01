@@ -1,91 +1,123 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SkylineTown — City Builder</title>
+  <title>SkylineTown — Cozy City Diorama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="theme-day">
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Top HUD Bar -->
+  <!-- Single-Row Sleek Top HUD Bar -->
   <header class="hud-top glass">
     <div class="hud-group hud-brand">
-      <div class="logo-dot"></div>
-      <input id="cityNameInput" class="city-name" type="text" value="SkylineTown" maxlength="24" title="Đổi tên thành phố" />
-      <span id="modeBadge" class="badge badge-sandbox" title="Chuyển chế độ Sandbox / Kinh tế">Sandbox</span>
+      <div class="logo-dot" aria-hidden="true"></div>
+      <input id="cityNameInput" class="city-name" type="text" value="SkylineTown" maxlength="24" title="Rename city" />
+      <span id="modeBadge" class="badge badge-sandbox" title="Toggle Sandbox / Economy mode">Sandbox</span>
     </div>
 
     <div class="hud-group hud-stats">
-      <div class="stat-pill" title="Dân số">
-        <span class="stat-ico">👥</span>
+      <div class="stat-pill" title="Population">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span id="statPop">0</span>
       </div>
-      <div class="stat-pill" title="Độ hạnh phúc">
-        <span class="stat-ico">😊</span>
+      <div class="stat-pill" title="Happiness">
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
         <span id="statHappy">0%</span>
       </div>
-      <div class="stat-pill" title="Độ thông thoáng giao thông">
-        <span class="stat-ico">🚗</span>
+      <div class="stat-pill" title="Traffic flow">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M5 12h14"/></svg>
         <span id="statTraffic">100%</span>
       </div>
-      <div class="stat-pill" title="Phủ sóng công cộng & hành khách">
-        <span class="stat-ico">🚇</span>
+      <div class="stat-pill" title="Public transit coverage">
+        <svg class="ui-ico" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 10h14"/><path d="M8 17l-2 3"/><path d="M16 17l2 3"/><circle cx="8.5" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg>
         <span id="statTransit">0%</span>
       </div>
-      <div class="stat-pill" title="Chỉ số môi trường (ít ô nhiễm)">
-        <span class="stat-ico">🌿</span>
+      <div class="stat-pill" title="Environment score (low pollution)">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
         <span id="statEnv">100%</span>
       </div>
-      <div class="stat-pill stat-money" id="moneyPill" title="Ngân sách thành phố">
-        <span class="stat-ico">💰</span>
+      <div class="stat-pill stat-money" id="moneyPill" title="City treasury">
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a2.5 2.5 0 0 0-2.5-2h-1a2.5 2.5 0 0 0 0 5h1a2.5 2.5 0 0 1 0 5h-1A2.5 2.5 0 0 1 9 15.5"/><path d="M12 5.5v13"/></svg>
         <span id="statMoney">∞</span>
       </div>
     </div>
 
     <div class="hud-group hud-actions">
-      <div class="seg-group" id="speedGroup" title="Tốc độ mô phỏng">
-        <button data-speed="0" title="Tạm dừng (Space)">⏸</button>
-        <button data-speed="1" class="active" title="Bình thường">1×</button>
-        <button data-speed="2" title="Nhanh">2×</button>
+      <div class="seg-group" id="speedGroup" title="Simulation speed">
+        <button data-speed="0" title="Pause (Space)" aria-label="Pause">
+          <svg class="ui-ico" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+        <button data-speed="1" class="active" title="Normal speed">1×</button>
+        <button data-speed="2" title="Fast speed">2×</button>
       </div>
-      <div class="seg-group" id="timeGroup" title="Thời gian trong ngày">
-        <button data-time="day" title="Ban ngày">☀️</button>
-        <button data-time="sunset" title="Hoàng hôn">🌇</button>
-        <button data-time="night" title="Ban đêm">🌙</button>
-        <button data-time="auto" class="active" title="Tự động">🔄</button>
+      <div class="seg-group" id="timeGroup" title="Time of day">
+        <button data-time="day" title="Day" aria-label="Day">
+          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button data-time="sunset" title="Sunset" aria-label="Sunset">
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3v3M5.6 8.6l2.1 2.1M18.4 8.6l-2.1 2.1M3 17h18M7 17a5 5 0 0 1 10 0"/></svg>
+        </button>
+        <button data-time="night" title="Night" aria-label="Night">
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button data-time="auto" class="active" title="Auto cycle">A</button>
       </div>
-      <div class="seg-group" id="weatherGroup" title="Thời tiết">
-        <button data-weather="clear" title="Quang đãng">🌤</button>
-        <button data-weather="rain" title="Mưa">🌧</button>
-        <button data-weather="fog" title="Sương mù">🌫</button>
-        <button data-weather="auto" class="active" title="Tự động">A</button>
+      <div class="seg-group" id="weatherGroup" title="Weather">
+        <button data-weather="clear" title="Clear" aria-label="Clear">
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
+        </button>
+        <button data-weather="rain" title="Rain" aria-label="Rain">
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 13v4M12 15v4M8 13v4"/><path d="M17.5 15H9a5 5 0 1 1 4.7-6.6 3.5 3.5 0 0 1 3.8 6.6z"/></svg>
+        </button>
+        <button data-weather="fog" title="Fog" aria-label="Fog">
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 10h16M6 14h12M4 18h14"/></svg>
+        </button>
+        <button data-weather="auto" class="active" title="Auto weather">A</button>
       </div>
-      <button class="icon-btn" id="btnTransit" title="Quản lý tuyến Bus / Metro">🚌</button>
-      <button class="icon-btn" id="btnCharts" title="Biểu đồ lịch sử">📈</button>
-      <button class="icon-btn" id="btnEconomy" title="Chế độ Kinh tế & Thuế">📊</button>
-      <button class="icon-btn" id="btnExpand" title="Mở rộng bản đồ">🗺</button>
-      <button class="icon-btn" id="btnNewMap" title="Tạo bản đồ mới">✨</button>
-      <button class="icon-btn" id="btnExport" title="Xuất ảnh PNG">📸</button>
-      <button class="icon-btn" id="btnAudio" title="Bật/tắt âm thanh">🔊</button>
+      <div class="hud-divider" aria-hidden="true"></div>
+      <button class="icon-btn" id="btnTransit" title="Transit lines (Bus / Metro)" aria-label="Transit lines">
+        <svg class="ui-ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="3"/><path d="M4 11h16M7 17v2M17 17v2"/></svg>
+      </button>
+      <button class="icon-btn" id="btnCharts" title="City history charts" aria-label="Charts">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnEconomy" title="Economy & Taxes" aria-label="Economy">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnExpand" title="Expand map" aria-label="Expand map">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </button>
+      <button class="icon-btn" id="btnNewMap" title="New map" aria-label="New map">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnExport" title="Export PNG snapshot" aria-label="Export PNG">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <button class="icon-btn" id="btnAudio" title="Toggle audio" aria-label="Toggle audio">
+        <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
     </div>
   </header>
 
   <!-- Left Overlay Switcher -->
-  <aside class="overlay-bar glass" id="overlayBar" aria-label="Lớp bản đồ"></aside>
+  <aside class="overlay-bar glass" id="overlayBar" aria-label="Map overlays"></aside>
 
   <!-- Floating Status Toast -->
   <div id="toast" class="toast glass hidden"></div>
 
-  <!-- Active Tool Hint (shows rotation/line hint when applicable) -->
+  <!-- Active Tool Hint -->
   <div id="toolHint" class="tool-hint glass hidden"></div>
 
   <!-- Tile / Building Inspector Card -->
   <section id="inspectCard" class="inspect-card glass hidden">
     <div class="card-head">
-      <strong id="inspectTitle">Ô đất</strong>
-      <button class="close-btn" id="inspectClose">✕</button>
+      <strong id="inspectTitle">Tile</strong>
+      <button class="close-btn" id="inspectClose" aria-label="Close">✕</button>
     </div>
     <div id="inspectBody" class="card-body"></div>
   </section>
@@ -93,17 +125,17 @@
   <!-- Drawers / Modals -->
   <section id="transitDrawer" class="drawer glass hidden">
     <div class="card-head">
-      <strong>Tuyến công cộng (Bus / Metro)</strong>
-      <button class="close-btn" data-close="transitDrawer">✕</button>
+      <strong>Public Transit (Bus / Metro)</strong>
+      <button class="close-btn" data-close="transitDrawer" aria-label="Close">✕</button>
     </div>
     <div class="card-body">
       <div class="transit-create">
         <select id="newLineType">
-          <option value="bus">🚌 Tuyến Bus</option>
-          <option value="metro">🚇 Tuyến Metro</option>
+          <option value="bus">Bus Line</option>
+          <option value="metro">Metro Line</option>
         </select>
-        <input id="newLineName" type="text" placeholder="Tên tuyến (vd: Tuyến 01)" maxlength="20" />
-        <button class="btn-primary" id="btnCreateLine">+ Tạo tuyến</button>
+        <input id="newLineName" type="text" placeholder="Line name (e.g. Line 01)" maxlength="20" />
+        <button class="btn-primary" id="btnCreateLine">+ New Line</button>
       </div>
       <div id="lineBuildBanner" class="banner hidden"></div>
       <div id="transitLinesList" class="lines-list"></div>
@@ -112,38 +144,38 @@
 
   <section id="chartsDrawer" class="drawer drawer-wide glass hidden">
     <div class="card-head">
-      <strong>Biểu đồ lịch sử phát triển</strong>
-      <button class="close-btn" data-close="chartsDrawer">✕</button>
+      <strong>City History Charts</strong>
+      <button class="close-btn" data-close="chartsDrawer" aria-label="Close">✕</button>
     </div>
     <div class="card-body">
       <div class="charts-grid" id="chartsGrid">
-        <div class="chart-box"><span>Dân số</span><canvas id="chartPop" width="240" height="84"></canvas></div>
-        <div class="chart-box"><span>Hạnh phúc (%)</span><canvas id="chartHappy" width="240" height="84"></canvas></div>
-        <div class="chart-box"><span>Ô nhiễm (%)</span><canvas id="chartPoll" width="240" height="84"></canvas></div>
-        <div class="chart-box"><span>Hành khách công cộng</span><canvas id="chartRiders" width="240" height="84"></canvas></div>
+        <div class="chart-box"><span>Population</span><canvas id="chartPop" width="240" height="84"></canvas></div>
+        <div class="chart-box"><span>Happiness (%)</span><canvas id="chartHappy" width="240" height="84"></canvas></div>
+        <div class="chart-box"><span>Pollution (%)</span><canvas id="chartPoll" width="240" height="84"></canvas></div>
+        <div class="chart-box"><span>Transit Ridership</span><canvas id="chartRiders" width="240" height="84"></canvas></div>
       </div>
     </div>
   </section>
 
   <section id="economyDrawer" class="drawer glass hidden">
     <div class="card-head">
-      <strong>Kinh tế & Chính sách</strong>
-      <button class="close-btn" data-close="economyDrawer">✕</button>
+      <strong>Economy & Policy</strong>
+      <button class="close-btn" data-close="economyDrawer" aria-label="Close">✕</button>
     </div>
     <div class="card-body">
       <div class="econ-mode-row">
-        <span>Chế độ chơi</span>
-        <button id="btnToggleEconomy" class="btn-primary">Chuyển sang Kinh tế</button>
+        <span>Game Mode</span>
+        <button id="btnToggleEconomy" class="btn-primary">Switch to Economy</button>
       </div>
       <div class="econ-summary" id="econSummary"></div>
       <div class="tax-sliders">
-        <label>Thuế Dân cư (R): <b id="taxRVal">9%</b>
+        <label>Residential Tax (R): <b id="taxRVal">9%</b>
           <input type="range" id="taxR" min="0" max="20" value="9" />
         </label>
-        <label>Thuế Thương mại (C): <b id="taxCVal">9%</b>
+        <label>Commercial Tax (C): <b id="taxCVal">9%</b>
           <input type="range" id="taxC" min="0" max="20" value="9" />
         </label>
-        <label>Thuế Công nghiệp (I): <b id="taxIVal">9%</b>
+        <label>Industrial Tax (I): <b id="taxIVal">9%</b>
           <input type="range" id="taxI" min="0" max="20" value="9" />
         </label>
       </div>
@@ -159,15 +191,15 @@
   <div id="expandModal" class="modal-backdrop hidden">
     <div class="modal glass">
       <div class="card-head">
-        <strong>Mở rộng bản đồ</strong>
-        <button class="close-btn" data-close="expandModal">✕</button>
+        <strong>Expand Map</strong>
+        <button class="close-btn" data-close="expandModal" aria-label="Close">✕</button>
       </div>
       <div class="card-body">
-        <p id="expandInfo">Kích thước hiện tại: 64×64 (4×4 chunk)</p>
-        <p class="muted">Mỗi lần mở rộng thêm <b>+16 ô</b> (1 vành chunk) quanh toàn thành phố, giữ nguyên toàn bộ công trình, đường, hầm và tuyến công cộng.</p>
+        <p id="expandInfo">Current size: 64×64 (4×4 chunks)</p>
+        <p class="muted">Each expansion adds <b>+16 tiles</b> (1 chunk ring) around the city while keeping all buildings, roads, tunnels, and transit lines intact.</p>
         <div class="modal-actions">
-          <button class="btn-secondary" data-close="expandModal">Hủy</button>
-          <button class="btn-primary" id="btnConfirmExpand">Mở rộng +16 ô</button>
+          <button class="btn-secondary" data-close="expandModal">Cancel</button>
+          <button class="btn-primary" id="btnConfirmExpand">Expand +16 tiles</button>
         </div>
       </div>
     </div>
@@ -177,32 +209,32 @@
   <div id="newMapModal" class="modal-backdrop hidden">
     <div class="modal glass">
       <div class="card-head">
-        <strong>Tạo bản đồ mới</strong>
-        <button class="close-btn" data-close="newMapModal">✕</button>
+        <strong>Create New Map</strong>
+        <button class="close-btn" data-close="newMapModal" aria-label="Close">✕</button>
       </div>
       <div class="card-body">
-        <label class="field-label">Địa hình:
+        <label class="field-label">Terrain Preset:
           <select id="presetSelect">
-            <option value="river_valley">Thung lũng sông</option>
-            <option value="coastal_bay">Vịnh ven biển</option>
-            <option value="twin_islands">Đảo đôi</option>
-            <option value="flat_plain">Đồng bằng</option>
+            <option value="river_valley">River Valley</option>
+            <option value="coastal_bay">Coastal Bay</option>
+            <option value="twin_islands">Twin Islands</option>
+            <option value="flat_plain">Flat Plain</option>
           </select>
         </label>
-        <label class="field-label">Kích thước khởi đầu:
+        <label class="field-label">Starting Size:
           <select id="sizeSelect">
-            <option value="48">48×48 (Nhẹ)</option>
-            <option value="64" selected>64×64 (Tiêu chuẩn)</option>
-            <option value="80">80×80 (Lớn)</option>
+            <option value="48">48×48 (Light)</option>
+            <option value="64" selected>64×64 (Standard)</option>
+            <option value="80">80×80 (Large)</option>
           </select>
         </label>
         <label class="field-check">
           <input type="checkbox" id="chkStarterTown" checked />
-          Tạo sẵn một khu phố mẫu để ngắm ngay
+          Include a starter town to explore right away
         </label>
         <div class="modal-actions">
-          <button class="btn-secondary" data-close="newMapModal">Hủy</button>
-          <button class="btn-primary" id="btnConfirmNewMap">Tạo mới</button>
+          <button class="btn-secondary" data-close="newMapModal">Cancel</button>
+          <button class="btn-primary" id="btnConfirmNewMap">Create Map</button>
         </div>
       </div>
     </div>
@@ -218,7 +250,7 @@
   <div class="minimap-wrap glass">
     <div class="minimap-head">
       <span id="mapSizeLabel">64×64</span>
-      <span id="saveIndicator">● Đã lưu</span>
+      <span id="saveIndicator">● Saved</span>
     </div>
     <canvas id="minimapCanvas" width="144" height="144"></canvas>
   </div>

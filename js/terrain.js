@@ -192,7 +192,7 @@
       State.transitLines.push({
         id: 'line_bus_1',
         type: 'bus',
-        name: 'Bus 01 (Trung tâm)',
+        name: 'Bus 01 (Central)',
         color: '#f59e0b',
         stops: busStops
       });
@@ -258,7 +258,7 @@
    * preserving every existing tile, building, road, tunnel, rail, vehicle, and transit line!
    */
   function expandMap() {
-    if (State.size >= MAX_MAP_SIZE) return { ok: false, reason: 'Đã đạt kích thước tối đa 128×128.' };
+    if (State.size >= MAX_MAP_SIZE) return { ok: false, reason: 'Already at max size (128×128).' };
     const oldSize = State.size;
     const pad = CHUNK_SIZE / 2; // 8 tiles added on every border
     const newSize = oldSize + CHUNK_SIZE;

@@ -9,194 +9,194 @@
   ];
 
   const CATEGORIES = [
-    { id: 'basic', label: 'Cơ bản' },
-    { id: 'roads', label: 'Đường' },
-    { id: 'zones', label: 'Khu vực' },
-    { id: 'transit', label: 'Giao thông' },
-    { id: 'civic', label: 'Dịch vụ' },
-    { id: 'parks', label: 'Công viên' },
-    { id: 'utility', label: 'Hạ tầng' }
+    { id: 'basic', label: 'Basic' },
+    { id: 'roads', label: 'Roads' },
+    { id: 'zones', label: 'Zones' },
+    { id: 'transit', label: 'Transit' },
+    { id: 'civic', label: 'Civic' },
+    { id: 'parks', label: 'Parks' },
+    { id: 'utility', label: 'Utilities' }
   ];
 
   const OVERLAYS = [
-    { id: 'none', name: 'Mặc định', icon: '🗺' },
-    { id: 'traffic', name: 'Giao thông', icon: '🚦' },
-    { id: 'tunnel', name: 'Hầm ngầm', icon: '🚇' },
-    { id: 'power', name: 'Điện', icon: '⚡' },
-    { id: 'water', name: 'Nước', icon: '💧' },
-    { id: 'transit', name: 'Công cộng', icon: '🚌' },
-    { id: 'happiness', name: 'Hạnh phúc', icon: '😊' },
-    { id: 'landvalue', name: 'Giá đất', icon: '💎' },
-    { id: 'pollution', name: 'Ô nhiễm', icon: '🏭' },
-    { id: 'civic', name: 'Dịch vụ', icon: '🏫' }
+    { id: 'none', name: 'Default', icon: '🗺' },
+    { id: 'traffic', name: 'Traffic', icon: '🚦' },
+    { id: 'tunnel', name: 'Tunnels', icon: '🚇' },
+    { id: 'power', name: 'Power', icon: '⚡' },
+    { id: 'water', name: 'Water', icon: '💧' },
+    { id: 'transit', name: 'Transit', icon: '🚌' },
+    { id: 'happiness', name: 'Happiness', icon: '😊' },
+    { id: 'landvalue', name: 'Land Value', icon: '💎' },
+    { id: 'pollution', name: 'Pollution', icon: '🏭' },
+    { id: 'civic', name: 'Services', icon: '🏫' }
   ];
 
   const ROADS = {
     road_1way: {
-      id: 'road_1way', name: '1 chiều', icon: '➡', category: 'roads',
+      id: 'road_1way', name: 'One-Way', icon: '➡', category: 'roads',
       lanes: 2, capacity: 16, speed: 1.05, cost: 15, upkeep: 1,
       noise: 2, oneWay: true, color: '#6b7582', sidewalk: '#d8dad6',
-      desc: 'Đường 1 chiều (nhấn R để xoay hướng)'
+      desc: 'One-way street (press R to rotate)'
     },
     road_local: {
-      id: 'road_local', name: 'Phố 2 làn', icon: '🛣', category: 'roads',
+      id: 'road_local', name: 'Street', icon: '🛣', category: 'roads',
       lanes: 2, capacity: 18, speed: 0.95, cost: 20, upkeep: 1,
       noise: 2, color: '#66707c', sidewalk: '#dcded9',
-      desc: 'Đường phố khu dân cư 2 làn'
+      desc: '2-lane neighborhood street'
     },
     road_avenue: {
-      id: 'road_avenue', name: 'Đại lộ 4', icon: '═', category: 'roads',
+      id: 'road_avenue', name: 'Avenue', icon: '═', category: 'roads',
       lanes: 4, capacity: 36, speed: 1.25, cost: 45, upkeep: 2,
       noise: 6, median: true, color: '#56606d', sidewalk: '#d4d8d2',
-      desc: 'Đại lộ 4 làn có dải phân cách cây xanh'
+      desc: '4-lane avenue with planted median'
     },
     road_boulevard: {
-      id: 'road_boulevard', name: 'Đại lộ 6', icon: '≡', category: 'roads',
+      id: 'road_boulevard', name: 'Boulevard', icon: '≡', category: 'roads',
       lanes: 6, capacity: 56, speed: 1.45, cost: 70, upkeep: 3,
       noise: 10, median: true, color: '#4d5663', sidewalk: '#cfd4ce',
-      desc: 'Đại lộ 6 làn lưu lượng rất lớn'
+      desc: '6-lane high-capacity boulevard'
     },
     road_highway: {
-      id: 'road_highway', name: 'Cao tốc', icon: '⚡', category: 'roads',
+      id: 'road_highway', name: 'Highway', icon: '⚡', category: 'roads',
       lanes: 6, capacity: 80, speed: 2.0, cost: 90, upkeep: 4,
       noise: 16, highway: true, color: '#3f4752', sidewalk: '#9aa4b0',
-      desc: 'Cao tốc liên vùng tốc độ cao'
+      desc: 'High-speed express highway'
     },
     road_tunnel: {
-      id: 'road_tunnel', name: 'Hầm chui', icon: '🕳', category: 'roads',
+      id: 'road_tunnel', name: 'Tunnel', icon: '🕳', category: 'roads',
       lanes: 4, capacity: 45, speed: 1.4, cost: 110, upkeep: 3,
       noise: 0, tunnel: true, color: '#4f5d75',
-      desc: 'Đi ngầm dưới đường, nhà và sông'
+      desc: 'Runs underground beneath roads, buildings & rivers'
     }
   };
 
   const BUILDINGS = {
     road_roundabout: {
-      id: 'road_roundabout', name: 'Vòng xuyến', icon: '🔄', category: 'roads',
+      id: 'road_roundabout', name: 'Roundabout', icon: '🔄', category: 'roads',
       size: [2, 2], cost: 180, upkeep: 4, isRoundabout: true,
-      desc: 'Vòng xuyến 2×2 giúp xoay vòng giao thông mượt'
+      desc: '2×2 roundabout for smooth traffic flow'
     },
     bus_stop: {
-      id: 'bus_stop', name: 'Trạm buýt', icon: '🚏', category: 'transit',
+      id: 'bus_stop', name: 'Bus Stop', icon: '🚏', category: 'transit',
       size: [1, 1], cost: 80, upkeep: 4, radius: 5, transitBonus: 28,
-      stopType: 'bus', desc: 'Đặt cạnh đường để mở trạm xe buýt'
+      stopType: 'bus', desc: 'Place beside roads to open a bus stop'
     },
     metro_station: {
-      id: 'metro_station', name: 'Ga Metro', icon: '🚉', category: 'transit',
+      id: 'metro_station', name: 'Metro Stn', icon: '🚉', category: 'transit',
       size: [1, 1], cost: 350, upkeep: 12, radius: 8, transitBonus: 55,
-      stopType: 'metro', connectsRail: true, desc: 'Ga tàu điện trên cao 1×1'
+      stopType: 'metro', connectsRail: true, desc: '1×1 elevated metro station'
     },
     grand_station: {
-      id: 'grand_station', name: 'Ga Trung tâm', icon: '🏛', category: 'transit',
+      id: 'grand_station', name: 'Grand Stn', icon: '🏛', category: 'transit',
       size: [2, 2], cost: 900, upkeep: 28, radius: 13, transitBonus: 80,
       landValue: 18, stopType: 'metro', connectsRail: true,
-      desc: 'Ga Metro lớn 2×2 phủ sóng rộng'
+      desc: '2×2 central metro hub with wide coverage'
     },
     park_small: {
-      id: 'park_small', name: 'Công viên', icon: '🌳', category: 'parks',
+      id: 'park_small', name: 'Park', icon: '🌳', category: 'parks',
       size: [1, 1], cost: 60, upkeep: 2, radius: 5, happy: 18, landValue: 12,
-      pollution: -14, desc: 'Công viên nhỏ giảm ô nhiễm & tăng giá đất'
+      pollution: -14, desc: 'Pocket park reducing pollution & boosting land value'
     },
     park_central: {
-      id: 'park_central', name: 'CV Trung tâm', icon: '🏞', category: 'parks',
+      id: 'park_central', name: 'Central Park', icon: '🏞', category: 'parks',
       size: [2, 2], cost: 320, upkeep: 8, radius: 10, happy: 32, landValue: 26,
-      pollution: -28, desc: 'Công viên hồ nước trung tâm 2×2'
+      pollution: -28, desc: '2×2 lakefront park'
     },
     stadium: {
-      id: 'stadium', name: 'Sân vận động', icon: '🏟', category: 'parks',
+      id: 'stadium', name: 'Stadium', icon: '🏟', category: 'parks',
       size: [3, 3], cost: 1600, upkeep: 45, radius: 16, happy: 40, landValue: 30,
-      civic: 25, noise: 18, desc: 'Biểu tượng 3×3 tăng mạnh hạnh phúc'
+      civic: 25, noise: 18, desc: '3×3 landmark arena boosting happiness'
     },
     school: {
-      id: 'school', name: 'Trường học', icon: '🏫', category: 'civic',
+      id: 'school', name: 'School', icon: '🏫', category: 'civic',
       size: [1, 1], cost: 280, upkeep: 10, radius: 7, civic: 24, happy: 10,
-      desc: 'Trường phổ thông phục vụ khu dân cư'
+      desc: 'Local school for residential areas'
     },
     university: {
-      id: 'university', name: 'Đại học', icon: '🎓', category: 'civic',
+      id: 'university', name: 'University', icon: '🎓', category: 'civic',
       size: [2, 2], cost: 950, upkeep: 30, radius: 14, civic: 42, landValue: 22,
-      happy: 16, desc: 'Khuôn viên đại học 2×2'
+      happy: 16, desc: '2×2 university campus'
     },
     clinic: {
-      id: 'clinic', name: 'Phòng khám', icon: '🏥', category: 'civic',
+      id: 'clinic', name: 'Clinic', icon: '🏥', category: 'civic',
       size: [1, 1], cost: 240, upkeep: 9, radius: 7, civic: 22, happy: 10,
-      desc: 'Chăm sóc y tế cơ bản'
+      desc: 'Neighborhood healthcare clinic'
     },
     hospital: {
-      id: 'hospital', name: 'Bệnh viện', icon: '🏨', category: 'civic',
+      id: 'hospital', name: 'Hospital', icon: '🏨', category: 'civic',
       size: [2, 2], cost: 920, upkeep: 32, radius: 14, civic: 46, happy: 18,
-      desc: 'Bệnh viện đa khoa 2×2 có sân trực thăng'
+      desc: '2×2 general hospital with helipad'
     },
     library: {
-      id: 'library', name: 'Thư viện', icon: '📚', category: 'civic',
+      id: 'library', name: 'Library', icon: '📚', category: 'civic',
       size: [1, 1], cost: 220, upkeep: 7, radius: 6, civic: 18, landValue: 14,
-      happy: 10, desc: 'Thư viện cộng đồng yên tĩnh'
+      happy: 10, desc: 'Quiet community library'
     },
     market: {
-      id: 'market', name: 'Chợ / TTTM', icon: '🛍', category: 'civic',
+      id: 'market', name: 'Market', icon: '🛍', category: 'civic',
       size: [1, 1], cost: 260, upkeep: 8, radius: 7, civic: 20, happy: 12,
-      landValue: 14, desc: 'Chợ trung tâm & mua sắm'
+      landValue: 14, desc: 'Town market & shopping square'
     },
     cultural_center: {
-      id: 'cultural_center', name: 'TT Văn hóa', icon: '🎭', category: 'civic',
+      id: 'cultural_center', name: 'Culture Hub', icon: '🎭', category: 'civic',
       size: [2, 2], cost: 880, upkeep: 24, radius: 12, civic: 38, landValue: 28,
-      happy: 24, desc: 'Trung tâm văn hóa mái vòm 2×2'
+      happy: 24, desc: '2×2 domed cultural center'
     },
     police: {
-      id: 'police', name: 'Công an', icon: '🚓', category: 'civic',
+      id: 'police', name: 'Police', icon: '🚓', category: 'civic',
       size: [1, 1], cost: 260, upkeep: 11, radius: 9, civic: 18, safety: 35,
-      desc: 'Đảm bảo an ninh & giảm tội phạm'
+      desc: 'Improves public safety & reduces crime'
     },
     fire: {
-      id: 'fire', name: 'Cứu hỏa', icon: '🚒', category: 'civic',
+      id: 'fire', name: 'Fire Stn', icon: '🚒', category: 'civic',
       size: [1, 1], cost: 260, upkeep: 11, radius: 9, civic: 18, safety: 35,
-      desc: 'Trạm PCCC bảo vệ khu dân cư & công nghiệp'
+      desc: 'Fire protection for homes & industry'
     },
     wind_solar: {
-      id: 'wind_solar', name: 'Điện xanh', icon: '🌬', category: 'utility',
+      id: 'wind_solar', name: 'Wind/Solar', icon: '🌬', category: 'utility',
       size: [1, 1], cost: 180, upkeep: 4, radius: 9, powerOut: 40, pollution: 0,
-      desc: 'Tua-bin gió / mặt trời sạch'
+      desc: 'Clean wind turbine & solar pad'
     },
     power_plant: {
-      id: 'power_plant', name: 'NM Điện', icon: '⚡', category: 'utility',
+      id: 'power_plant', name: 'Power Plant', icon: '⚡', category: 'utility',
       size: [2, 2], cost: 720, upkeep: 22, radius: 16, powerOut: 180, pollution: 34,
-      noise: 12, desc: 'Nhà máy điện công suất lớn 2×2'
+      noise: 12, desc: '2×2 high-output power plant'
     },
     water_tower: {
-      id: 'water_tower', name: 'Tháp nước', icon: '💧', category: 'utility',
+      id: 'water_tower', name: 'Water Tower', icon: '💧', category: 'utility',
       size: [1, 1], cost: 160, upkeep: 5, radius: 9, waterOut: 55,
-      desc: 'Cung cấp nước sạch khu vực'
+      desc: 'Supplies clean water nearby'
     },
     water_pump: {
-      id: 'water_pump', name: 'Trạm bơm', icon: '🚰', category: 'utility',
+      id: 'water_pump', name: 'Water Pump', icon: '🚰', category: 'utility',
       size: [1, 1], cost: 240, upkeep: 7, radius: 14, waterOut: 120,
-      desc: 'Nên đặt gần sông/hồ để hiệu quả nhất'
+      desc: 'Best placed next to a river or lake'
     },
     waste_recycle: {
-      id: 'waste_recycle', name: 'Tái chế', icon: '♻', category: 'utility',
+      id: 'waste_recycle', name: 'Recycling', icon: '♻', category: 'utility',
       size: [1, 1], cost: 260, upkeep: 9, radius: 10, pollution: -22, happy: 6,
-      desc: 'Xử lý rác & giảm ô nhiễm toàn vùng'
+      desc: 'Processes waste & cuts regional pollution'
     }
   };
 
   const BASE_TOOLS = [
-    { id: 'inspect', name: 'Xem', icon: '🔍', category: 'basic', meta: 'Inspect', desc: 'Nhấn ô để xem chi tiết, kéo để di chuyển' },
-    { id: 'bulldoze', name: 'Xóa', icon: '🧹', category: 'basic', meta: 'Phá dỡ', desc: 'Xóa đường, hầm, ray hoặc công trình' },
-    { id: 'tree', name: 'Cây xanh', icon: '🌲', category: 'basic', meta: 'Giảm bụi', desc: 'Trồng cây trang trí & giảm ô nhiễm' },
-    { id: 'water', name: 'Nước', icon: '🌊', category: 'basic', meta: 'Sông/Hồ', desc: 'Tạo sông hồ (đường bắc cầu tự động)' },
-    { id: 'grass', name: 'Lấp đất', icon: '🟩', category: 'basic', meta: 'Cỏ', desc: 'Biến ô nước thành đất liền' },
+    { id: 'inspect', name: 'Inspect', icon: '🔍', category: 'basic', meta: 'Select', desc: 'Click a tile to inspect, drag to pan' },
+    { id: 'bulldoze', name: 'Bulldoze', icon: '🧹', category: 'basic', meta: 'Clear', desc: 'Remove roads, tunnels, rail, or buildings' },
+    { id: 'tree', name: 'Trees', icon: '🌲', category: 'basic', meta: 'Decor', desc: 'Plant trees & reduce pollution' },
+    { id: 'water', name: 'Water', icon: '🌊', category: 'basic', meta: 'River', desc: 'Paint rivers & lakes (roads bridge automatically)' },
+    { id: 'grass', name: 'Land', icon: '🟩', category: 'basic', meta: 'Fill', desc: 'Turn water tiles back into grass' },
 
-    { id: 'metro_rail', name: 'Ray Metro', icon: '🚝', category: 'transit', meta: 'Trên cao', cost: 40, desc: 'Đường ray trên cao vượt đường & sông' },
+    { id: 'metro_rail', name: 'Metro Rail', icon: '🚝', category: 'transit', meta: 'Elevated', cost: 40, desc: 'Elevated viaduct track over roads & rivers' },
 
-    { id: 'zone_r_1', name: 'Nhà ở (T)', icon: '🏡', category: 'zones', zone: 'R', density: 1, cost: 25, meta: 'Thấp', desc: 'Dân cư mật độ thấp' },
-    { id: 'zone_r_2', name: 'Nhà ở (M)', icon: '🏘', category: 'zones', zone: 'R', density: 2, cost: 55, meta: 'Trung', desc: 'Căn hộ tầm trung' },
-    { id: 'zone_r_3', name: 'Nhà ở (C)', icon: '🏙', category: 'zones', zone: 'R', density: 3, cost: 110, meta: 'Cao tầng', desc: 'Chung cư & tháp cao tầng' },
-    { id: 'zone_c_1', name: 'TMại (T)', icon: '☕', category: 'zones', zone: 'C', density: 1, cost: 30, meta: 'Thấp', desc: 'Cửa hàng, quán cà phê' },
-    { id: 'zone_c_2', name: 'TMại (M)', icon: '🏬', category: 'zones', zone: 'C', density: 2, cost: 65, meta: 'Trung', desc: 'Văn phòng & phố mua sắm' },
-    { id: 'zone_c_3', name: 'TMại (C)', icon: '🏢', category: 'zones', zone: 'C', density: 3, cost: 125, meta: 'Chọc trời', desc: 'Tòa tháp thương mại kính' },
-    { id: 'zone_i_1', name: 'Xưởng (T)', icon: '🧰', category: 'zones', zone: 'I', density: 1, cost: 30, meta: 'Thấp', desc: 'Xưởng thủ công nhỏ' },
-    { id: 'zone_i_2', name: 'Xưởng (M)', icon: '🏭', category: 'zones', zone: 'I', density: 2, cost: 65, meta: 'Trung', desc: 'Kho vận & công nghệ sạch' },
-    { id: 'zone_i_3', name: 'Xưởng (C)', icon: '🏗', category: 'zones', zone: 'I', density: 3, cost: 120, meta: 'Lớn', desc: 'Tổ hợp công nghiệp mái solar' }
+    { id: 'zone_r_1', name: 'Res (Low)', icon: '🏡', category: 'zones', zone: 'R', density: 1, cost: 25, meta: 'Low', desc: 'Low-density cottages & homes' },
+    { id: 'zone_r_2', name: 'Res (Mid)', icon: '🏘', category: 'zones', zone: 'R', density: 2, cost: 55, meta: 'Mid', desc: 'Mid-density townhouses & flats' },
+    { id: 'zone_r_3', name: 'Res (High)', icon: '🏙', category: 'zones', zone: 'R', density: 3, cost: 110, meta: 'High', desc: 'High-rise residential towers' },
+    { id: 'zone_c_1', name: 'Com (Low)', icon: '☕', category: 'zones', zone: 'C', density: 1, cost: 30, meta: 'Low', desc: 'Corner shops & cafes' },
+    { id: 'zone_c_2', name: 'Com (Mid)', icon: '🏬', category: 'zones', zone: 'C', density: 2, cost: 65, meta: 'Mid', desc: 'Offices & shopping streets' },
+    { id: 'zone_c_3', name: 'Com (High)', icon: '🏢', category: 'zones', zone: 'C', density: 3, cost: 125, meta: 'Tower', desc: 'Glass commercial skyscrapers' },
+    { id: 'zone_i_1', name: 'Ind (Low)', icon: '🧰', category: 'zones', zone: 'I', density: 1, cost: 30, meta: 'Low', desc: 'Small craft workshops' },
+    { id: 'zone_i_2', name: 'Ind (Mid)', icon: '🏭', category: 'zones', zone: 'I', density: 2, cost: 65, meta: 'Mid', desc: 'Clean logistics & light industry' },
+    { id: 'zone_i_3', name: 'Ind (High)', icon: '🏗', category: 'zones', zone: 'I', density: 3, cost: 120, meta: 'Large', desc: 'Solar-roofed industrial complex' }
   ];
 
   function getToolDef(id) {
