@@ -246,29 +246,27 @@
     ctx.fillStyle = topCol;
     ctx.fill();
 
-    // Crisp parapet / cornice line along top edge
+    // Crisp TRMNL architectural ink outline along top & outer edges
     if (showMicro && !opts?.noOutline) {
-      ctx.strokeStyle = 'rgba(36, 48, 60, 0.14)';
-      ctx.lineWidth = 0.75;
+      const inkCol = night > 0.35 ? 'rgba(234, 232, 225, 0.30)' : 'rgba(28, 27, 24, 0.36)';
+      ctx.strokeStyle = inkCol;
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx, ly - height);
+      ctx.lineTo(wx, wy - height);
+      ctx.lineTo(rx, ry - height);
+      ctx.lineTo(rx, ry);
       ctx.moveTo(lx, ly - height);
       ctx.lineTo(bx, by - height);
       ctx.lineTo(rx, ry - height);
       ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 0.75;
-      ctx.beginPath();
-      ctx.moveTo(lx, ly - height);
-      ctx.lineTo(wx, wy - height);
-      ctx.lineTo(rx, ry - height);
-      ctx.stroke();
     }
 
-    // Subtle edge vertical seam
+    // Crisp architectural center vertical ink seam
     if (showMicro) {
-      ctx.strokeStyle = 'rgba(30, 42, 54, 0.10)';
-      ctx.lineWidth = 0.65;
+      ctx.strokeStyle = night > 0.35 ? 'rgba(234, 232, 225, 0.24)' : 'rgba(28, 27, 24, 0.28)';
+      ctx.lineWidth = 0.75;
       ctx.beginPath();
       ctx.moveTo(bx, by);
       ctx.lineTo(bx, by - height);
@@ -378,21 +376,20 @@
     ctx.fillStyle = gableCol;
     ctx.fill();
 
-    // Crisp ridge highlight
-    ctx.strokeStyle = 'rgba(255, 250, 240, 0.55)';
-    ctx.lineWidth = 1;
+    // Crisp architectural ink ridge & eave lines
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.42)';
+    ctx.lineWidth = 0.85;
     ctx.beginPath();
     ctx.moveTo(rStartX, rStartY);
     ctx.lineTo(rEndX, rEndY);
-    ctx.stroke();
-
-    // Subtle eave shadow
-    ctx.strokeStyle = 'rgba(30, 38, 48, 0.16)';
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(lx, ly);
+    ctx.moveTo(wx, wy - baseH);
+    ctx.lineTo(rStartX, rStartY);
+    ctx.lineTo(lx, ly);
     ctx.lineTo(bx, by);
     ctx.lineTo(rx, ry);
+    ctx.lineTo(rEndX, rEndY);
+    ctx.moveTo(bx, by);
+    ctx.lineTo(rEndX, rEndY);
     ctx.stroke();
   }
 
@@ -402,10 +399,10 @@
     const cy = wy + HALF_H;
     const isPine = (seed % 3 === 0);
     const palette = [
-      ['#568f70', '#6ca985', '#92c9a2'], // Nordic sage
-      ['#639669', '#7bb37e', '#a4d19c'], // Meadow green
-      ['#b98a5f', '#d4a36e', '#e7c18a'], // Warm birch/autumn accent (rare)
-      ['#4b7f6e', '#5f9c85', '#82be9f']  // Deep coastal pine
+      ['#5b6f60', '#708475', '#92a495'], // TRMNL muted sage ink
+      ['#667565', '#7c8c7a', '#9fae9c'], // Architectural olive
+      ['#a47756', '#b88b69', '#d2ab8c'], // Kraft/autumn accent (rare)
+      ['#495e52', '#5d7367', '#7f9589']  // Deep HU pine ink
     ];
     const pIdx = variant === 'autumn' ? 2 : (isPine ? 3 : (seed % 2));
     const [darkC, midC, lightC] = palette[pIdx];
@@ -1117,14 +1114,14 @@
     const bottomCorner = isoToWorld(N, N);
     const leftCorner = isoToWorld(0, N);
 
-    // Floating island drop shadow beneath slab
+    // Floating island subtle architectural shadow
     ctx.save();
-    ctx.fillStyle = night > 0.4 ? 'rgba(6, 10, 20, 0.46)' : 'rgba(54, 78, 86, 0.14)';
+    ctx.fillStyle = night > 0.4 ? 'rgba(0, 0, 0, 0.45)' : 'rgba(28, 27, 24, 0.08)';
     ctx.beginPath();
-    ctx.moveTo(leftCorner.x - 16, leftCorner.y + totalDepth + 26);
-    ctx.lineTo(bottomCorner.x, bottomCorner.y + totalDepth + 44);
-    ctx.lineTo(rightCorner.x + 16, rightCorner.y + totalDepth + 26);
-    ctx.lineTo(topCorner.x, topCorner.y + totalDepth + 14);
+    ctx.moveTo(leftCorner.x - 10, leftCorner.y + totalDepth + 16);
+    ctx.lineTo(bottomCorner.x, bottomCorner.y + totalDepth + 28);
+    ctx.lineTo(rightCorner.x + 10, rightCorner.y + totalDepth + 16);
+    ctx.lineTo(topCorner.x, topCorner.y + totalDepth + 10);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -1138,24 +1135,24 @@
       const isWater = t.terrain === 'water';
       const isSand = t.terrain === 'sand';
 
-      // Soil / water upper layer
+      // Foamcore / paper upper layer
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
       ctx.lineTo(p2.x, p2.y + soilDepth);
       ctx.lineTo(p1.x, p1.y + soilDepth);
       ctx.closePath();
-      ctx.fillStyle = isWater ? '#5da6ba' : isSand ? '#d8c29a' : '#a98967';
+      ctx.fillStyle = isWater ? '#a6b6be' : isSand ? '#dfd8c8' : '#cec8ba';
       ctx.fill();
 
-      // Rock base layer
+      // Matte slate base layer
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y + soilDepth);
       ctx.lineTo(p2.x, p2.y + soilDepth);
       ctx.lineTo(p2.x, p2.y + totalDepth);
       ctx.lineTo(p1.x, p1.y + totalDepth);
       ctx.closePath();
-      ctx.fillStyle = isWater ? '#4d7a89' : '#7a838a';
+      ctx.fillStyle = isWater ? '#81939c' : '#a6a092';
       ctx.fill();
     }
 
@@ -1174,7 +1171,7 @@
       ctx.lineTo(p2.x, p2.y + soilDepth);
       ctx.lineTo(p1.x, p1.y + soilDepth);
       ctx.closePath();
-      ctx.fillStyle = isWater ? '#498fa3' : isSand ? '#bea67f' : '#8c6f52';
+      ctx.fillStyle = isWater ? '#90a2ab' : isSand ? '#ccc4b2' : '#b7b0a1';
       ctx.fill();
 
       ctx.beginPath();
@@ -1183,53 +1180,59 @@
       ctx.lineTo(p2.x, p2.y + totalDepth);
       ctx.lineTo(p1.x, p1.y + totalDepth);
       ctx.closePath();
-      ctx.fillStyle = isWater ? '#3b6270' : '#636c73';
+      ctx.fillStyle = isWater ? '#6d7f89' : '#8d877a';
       ctx.fill();
     }
+
+    // Crisp hairline ink contour around the slab cutaway
+    ctx.strokeStyle = night > 0.35 ? 'rgba(234, 232, 225, 0.30)' : 'rgba(28, 27, 24, 0.42)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(leftCorner.x, leftCorner.y);
+    ctx.lineTo(leftCorner.x, leftCorner.y + totalDepth);
+    ctx.lineTo(bottomCorner.x, bottomCorner.y + totalDepth);
+    ctx.lineTo(rightCorner.x, rightCorner.y + totalDepth);
+    ctx.lineTo(rightCorner.x, rightCorner.y);
+    ctx.moveTo(bottomCorner.x, bottomCorner.y);
+    ctx.lineTo(bottomCorner.x, bottomCorner.y + totalDepth);
+    ctx.stroke();
   }
 
   function drawSkyBackdrop(W, H, night, sunset) {
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    // Pure matte TRMNL drafting-paper / e-ink canvas (no gradients, no fluffy clouds)
     if (night > 0.5) {
-      grad.addColorStop(0, '#121a2d');
-      grad.addColorStop(0.55, '#1d2b45');
-      grad.addColorStop(1, '#263956');
+      ctx.fillStyle = '#0D0D0C';
     } else if (sunset > 0.3) {
-      grad.addColorStop(0, '#d89d8a');
-      grad.addColorStop(0.52, '#f0c3a4');
-      grad.addColorStop(1, '#fae5ce');
+      ctx.fillStyle = '#EAE1D3';
     } else {
-      grad.addColorStop(0, '#c6e3ea');
-      grad.addColorStop(0.55, '#dceee9');
-      grad.addColorStop(1, '#eef5ee');
+      ctx.fillStyle = '#EFECE5';
     }
-    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle stars at night
-    if (night > 0.35) {
-      for (const s of stars) {
-        const twinkle = 0.5 + 0.5 * Math.sin(State.simTick * 1.4 + s.phase);
-        ctx.fillStyle = `rgba(240, 246, 255, ${(night - 0.25) * 0.75 * twinkle})`;
-        ctx.beginPath();
-        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    // Subtle architectural drafting crosshair grid
+    const grid = 64;
+    ctx.strokeStyle = night > 0.5
+      ? 'rgba(234, 232, 225, 0.055)'
+      : 'rgba(28, 27, 24, 0.055)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x < W; x += grid) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, H);
     }
+    for (let y = 0; y < H; y += grid) {
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(W, y + 0.5);
+    }
+    ctx.stroke();
 
-    // Soft drifting cozy clouds
-    const cloudCol = night > 0.5 ? 'rgba(130, 152, 186, ' : sunset > 0.3 ? 'rgba(255, 224, 200, ' : 'rgba(255, 255, 255, ';
-    for (const c of clouds) {
-      c.x += c.speed * 0.016;
-      if (c.x > 1.25) c.x = -0.25;
-      const cx = c.x * W;
-      const cy = c.y * H;
-      ctx.fillStyle = cloudCol + (c.alpha * (night > 0.5 ? 0.35 : 0.75)) + ')';
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, c.w * 0.45, c.h * 0.5, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx - c.w * 0.24, cy + c.h * 0.08, c.w * 0.28, c.h * 0.38, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + c.w * 0.25, cy + c.h * 0.1, c.w * 0.3, c.h * 0.36, 0, 0, Math.PI * 2);
-      ctx.fill();
+    // Minimalist corner registration marks at night (quiet terminal feel)
+    if (night > 0.4) {
+      for (const s of stars) {
+        const twinkle = 0.4 + 0.6 * Math.sin(State.simTick * 1.1 + s.phase);
+        ctx.fillStyle = `rgba(234, 232, 225, ${(night - 0.3) * 0.45 * twinkle})`;
+        ctx.fillRect(Math.round(s.x * W), Math.round(s.y * H), 1.5, 1.5);
+      }
     }
   }
 
@@ -1274,27 +1277,27 @@
 
         let fill;
         if (t.terrain === 'water') {
-          const wave = Math.sin(State.simTick * 1.9 + x * 0.75 + y * 0.55) * 5;
+          const wave = Math.round(Math.sin(State.simTick * 1.6 + x * 0.75 + y * 0.55) * 3);
           const adjLand =
             (getTile(x + 1, y)?.terrain !== 'water') ||
             (getTile(x - 1, y)?.terrain !== 'water') ||
             (getTile(x, y + 1)?.terrain !== 'water') ||
             (getTile(x, y - 1)?.terrain !== 'water');
           if (adjLand) {
-            fill = `rgb(${128 + wave}, ${200 + wave}, ${212 + wave * 0.4})`;
+            fill = `rgb(${198 + wave}, ${209 + wave}, ${214 + wave})`;
           } else {
-            fill = `rgb(${98 + wave * 0.8}, ${176 + wave * 0.8}, ${198 + wave * 0.4})`;
+            fill = `rgb(${180 + wave}, ${194 + wave}, ${201 + wave})`;
           }
         } else if (t.terrain === 'sand') {
-          const s = Math.round((h - 0.5) * 10);
-          fill = `rgb(${236 + s}, ${219 + s}, ${184 + s})`;
+          const s = Math.round((h - 0.5) * 6);
+          fill = `rgb(${232 + s}, ${226 + s}, ${212 + s})`;
         } else {
-          // Warm Nordic sage grass with gentle organic variation
-          const g = Math.round(t.elev * 10 + (h - 0.5) * 10);
-          fill = `rgb(${164 + g}, ${203 + g}, ${152 + g})`;
+          // TRMNL matte paper-sage ground with subtle elevation steps
+          const g = Math.round(t.elev * 6 + (h - 0.5) * 7);
+          fill = `rgb(${219 + g}, ${217 + g}, ${207 + g})`;
         }
 
-        drawDiamond(w.x, w.y, HALF_W, HALF_H, fill, showMicro ? 'rgba(42,64,56,0.032)' : null, 0.5);
+        drawDiamond(w.x, w.y, HALF_W, HALF_H, fill, showMicro ? (night > 0.35 ? 'rgba(234,232,225,0.08)' : 'rgba(28,27,24,0.09)') : null, 0.6);
 
         // Animated shoreline foam highlight when water touches land
         if (t.terrain === 'water' && showMicro) {
@@ -1438,7 +1441,7 @@
     // 6. Selected tile / Hover ghost + coverage halo
     if (selectedTile && inBounds(selectedTile.x, selectedTile.y)) {
       const w = isoToWorld(selectedTile.x, selectedTile.y);
-      drawDiamond(w.x, w.y, HALF_W, HALF_H, 'rgba(47,127,115,0.18)', '#2f7f73', 2.2);
+      drawDiamond(w.x, w.y, HALF_W, HALF_H, 'rgba(0,94,60,0.16)', '#005E3C', 2.0);
     }
     if (hoverTile && inBounds(hoverTile.x, hoverTile.y)) {
       const def = getToolDef(State.activeTool);
@@ -1447,9 +1450,9 @@
       const w = isoToWorld(hoverTile.x, hoverTile.y);
       drawFootprint(
         w.x, w.y, fw, fh,
-        State.activeTool === 'bulldoze' ? 'rgba(218,86,82,0.26)' : 'rgba(47,127,115,0.24)',
-        State.activeTool === 'bulldoze' ? '#da5652' : '#2f7f73',
-        2
+        State.activeTool === 'bulldoze' ? 'rgba(139,38,29,0.22)' : 'rgba(0,94,60,0.20)',
+        State.activeTool === 'bulldoze' ? '#8B261D' : '#005E3C',
+        1.8
       );
     }
 
@@ -1501,20 +1504,20 @@
       for (let y = 0; y < N; y++) {
         for (let x = 0; x < N; x++) {
           const t = State.tiles[y][x];
-          let col = '#a4cc9a';
-          if (t.terrain === 'water') col = '#6bb4c7';
-          else if (t.terrain === 'sand') col = '#e8d7b5';
+          let col = '#dad7cb';
+          if (t.terrain === 'water') col = '#aebec6';
+          else if (t.terrain === 'sand') col = '#e8e2d4';
           const anc = t.partOf ? getTile(t.partOf.ax, t.partOf.ay) : t;
           if (anc && anc.building) {
             if (anc.building.kind === 'zone') {
-              col = anc.building.zoneType === 'R' ? '#5ea878' : anc.building.zoneType === 'C' ? '#5e96ba' : '#cfa35e';
+              col = anc.building.zoneType === 'R' ? '#c4684b' : anc.building.zoneType === 'C' ? '#2c4257' : '#b58a4a';
             } else {
-              col = '#8c7aa8';
+              col = '#005e3c';
             }
           } else if (t.road) {
-            col = '#5c6670';
+            col = '#524f47';
           } else if (t.rail) {
-            col = '#386c8c';
+            col = '#1c1b18';
           }
           target.fillStyle = col;
           target.fillRect(Math.floor(x * step), Math.floor(y * step), Math.ceil(step), Math.ceil(step));
@@ -1532,8 +1535,8 @@
     const px = Math.max(0, Math.min(MW, c.x * step));
     const py = Math.max(0, Math.min(MH, c.y * step));
     miniCtx.save();
-    miniCtx.strokeStyle = 'rgba(255,255,255,0.92)';
-    miniCtx.lineWidth = 1.6;
+    miniCtx.strokeStyle = '#1c1b18';
+    miniCtx.lineWidth = 1.4;
     miniCtx.strokeRect(px - 8, py - 8, 16, 16);
     miniCtx.restore();
   }

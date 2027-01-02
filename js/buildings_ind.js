@@ -4,26 +4,26 @@
  * Pure zero-build Canvas 2D, 100% save-compatible, deterministic per-tile variety.
  */
 (function () {
-  // 8 curated coastal-industrial facade palettes: [top, leftSunlit, rightShaded]
+  // 8 curated TRMNL Architectural Ink industrial palettes: [top, leftSunlit, rightShaded]
   const FACADE_PALETTES = [
-    ['#e8ecee', '#c6d0d6', '#a4b2ba'], // Harbour concrete
-    ['#e2e8ec', '#b8c6ce', '#94a5b0'], // Weathered zinc
-    ['#efe7dc', '#d8c5b2', '#b9a38e'], // Warm limestone-brick
-    ['#e2ebe4', '#b8cbb8', '#96ad98'], // Faded sage cladding
-    ['#dde6ed', '#acc0cf', '#89a0b2'], // Coastal slate-blue
-    ['#efe3dc', '#d9bfb0', '#ba9c8c'], // Soft clay terracotta
-    ['#f2f6f8', '#d6e1e6', '#b6c5cc'], // Clean lab pearl
-    ['#f2eee6', '#dfd7c8', '#c2b8a6']  // Cream stucco depot
+    ['#ecebe6', '#d1cfc8', '#b4b1a8'], // Matte concrete
+    ['#e8ecee', '#c9d1d4', '#a8b2b6'], // Drafting zinc
+    ['#f2eee6', '#dcd4c6', '#bdb4a4'], // Warm limestone brick
+    ['#eaeee9', '#cbd3c9', '#a9b4a7'], // Sage cladding
+    ['#e6ebee', '#c2ccd2', '#9faab2'], // Slate steel
+    ['#f1e9e4', '#d8c9bf', '#baaaa0'], // Clay plaster
+    ['#f5f6f4', '#dcdfdc', '#bfc4c0'], // Clean lab paper
+    ['#f3f0e8', '#dfd9cc', '#c2bbb0']  // Stucco depot
   ];
 
-  // 6 curated maritime/industrial accent palettes: [primary, lightTrim, glowHint]
+  // 6 curated maritime/industrial ink accent palettes: [primary, lightTrim, glowHint]
   const ACCENT_PALETTES = [
-    ['#c86d52', '#f3eae4', 'rgba(232, 138, 108, 0.42)'], // Maritime rust
-    ['#568e86', '#e6f2ef', 'rgba(116, 198, 186, 0.38)'], // Seafoam steel
-    ['#d49b4b', '#f8f0df', 'rgba(255, 206, 118, 0.44)'], // Ochre safety amber
-    ['#4b657e', '#e5ecf2', 'rgba(142, 192, 224, 0.38)'], // Harbour navy
-    ['#688f6e', '#eaf2eb', 'rgba(154, 212, 166, 0.38)'], // Botanical sage
-    ['#b87c6a', '#f5ebe7', 'rgba(224, 162, 138, 0.40)']  // Dusty copper
+    ['#c4684b', '#f4eee8', 'rgba(232, 146, 112, 0.44)'], // Terracotta oxide
+    ['#005e3c', '#ebf2ee', 'rgba(82, 183, 136, 0.40)'],  // HU Green
+    ['#b58a4a', '#f6f0e4', 'rgba(240, 200, 126, 0.44)'], // Drafting ochre
+    ['#2c4257', '#e8edf0', 'rgba(138, 178, 206, 0.40)'], // Ink navy
+    ['#5e7464', '#edf1ec', 'rgba(148, 198, 162, 0.40)'], // Industrial sage
+    ['#8b5e50', '#f4ede8', 'rgba(222, 160, 134, 0.40)']  // Oxide copper
   ];
 
   const ARCHETYPES = {

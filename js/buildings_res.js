@@ -4,26 +4,26 @@
  * Pure zero-build Canvas 2D, 100% save-compatible, deterministic per-tile variety.
  */
 (function () {
-  // 8 curated Nordic / Coastal wall palettes: [top, leftSunlit, rightShaded]
+  // 8 curated TRMNL Architectural Ink wall palettes: [top, leftSunlit, rightShaded]
   const WALL_PALETTES = [
-    ['#faf5ec', '#efe4d3', '#d7cab6'], // Warm cream plaster
-    ['#f5e4d8', '#e7cec0', '#cfb3a2'], // Soft blush stucco
-    ['#e8eff1', '#d5e1e6', '#b9cad1'], // Mist coastal blue
-    ['#f3ebd8', '#e4d8bc', '#c9bba0'], // Butter sandstone
-    ['#e6ede5', '#d2dfd0', '#b5c6b3'], // Pale sage stucco
-    ['#f4efe8', '#e4dcd1', '#cbc0b2'], // Oyster linen
-    ['#f2dfd5', '#e4c7b8', '#cca896'], // Soft terracotta wash
-    ['#f8f8f5', '#eaeae4', '#cfd1cb']  // Crisp whitewash
+    ['#fbfaf6', '#ece8de', '#d1ccc0'], // Paper white
+    ['#f5f2eb', '#e4dfd3', '#c6c0b2'], // Warm vellum
+    ['#eef0ef', '#dde1e0', '#bec4c2'], // Cool drafting grey
+    ['#f3ede4', '#e3d8c9', '#c7baaa'], // Limestone wash
+    ['#edf0ec', '#dae0d8', '#bcc4ba'], // Pale sage paper
+    ['#f4efe8', '#e2dbd0', '#c4bcb0'], // Oyster matte
+    ['#f3eae4', '#e3d3c8', '#c6b3a6'], // Blush ink wash
+    ['#f8f8f6', '#e8e8e2', '#cbcbc3']  // Crisp Bristol board
   ];
 
-  // 6 curated Nordic / Coastal roof palettes: [lightSlope, darkSlope, trim]
+  // 6 curated TRMNL Architectural Ink roof palettes: [lightSlope, darkSlope, trim]
   const ROOF_PALETTES = [
-    ['#db8569', '#c16d52', '#eadcca'], // Terracotta
-    ['#6c8194', '#53677a', '#e6ecee'], // Nordic slate
-    ['#cf7b66', '#b2604b', '#f0e4d6'], // Burnt clay
-    ['#7a9b88', '#607f6e', '#eef0e8'], // Sage copper
-    ['#546b82', '#3f5469', '#e5ecf0'], // Navy zinc
-    ['#b88862', '#9c6e4c', '#efe4d6']  // Warm cedar
+    ['#c4684b', '#9e4f36', '#f2eee6'], // Architectural terracotta
+    ['#54626e', '#3e4953', '#ebecea'], // Slate graphite
+    ['#2c4257', '#1f3040', '#eaeef0'], // Harbour ink navy
+    ['#5e7464', '#46584b', '#eef0ec'], // Muted sage / HU tint
+    ['#7a746a', '#5e5950', '#f0ece4'], // Warm charcoal stone
+    ['#a67b56', '#856041', '#f2ece2']  // Kraft timber
   ];
 
   const ARCHETYPES = {

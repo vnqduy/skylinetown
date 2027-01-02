@@ -4,26 +4,26 @@
  * Pure zero-build Canvas 2D, 100% save-compatible, deterministic per-tile variety.
  */
 (function () {
-  // 8 curated coastal-commercial facade palettes: [top, leftSunlit, rightShaded]
+  // 8 curated TRMNL Architectural Ink facade palettes: [top, leftSunlit, rightShaded]
   const FACADE_PALETTES = [
-    ['#e6f2f6', '#a8cadb', '#81a8be'], // Sea-glass blue
-    ['#e5f2ee', '#9ccbc0', '#77ab9f'], // Coastal mint glass
-    ['#f4ece4', '#dec4ad', '#bfa28a'], // Warm limestone
-    ['#ede9f5', '#c8bee0', '#a79ac2'], // Soft lavender glass
-    ['#f5efe4', '#e5d8c2', '#c8b89d'], // Sandstone plaster
-    ['#e4edf2', '#b2c8d8', '#8ea6b8'], // Harbour slate-blue
-    ['#f6f2ec', '#e7dfd4', '#ccc1b2'], // Oyster stucco
-    ['#f3e4de', '#e2c5b9', '#c4a294']  // Blush terracotta stone
+    ['#f4f6f6', '#d6dde0', '#b2bec2'], // Drafting slate glass
+    ['#eff3f1', '#cdd8d3', '#a6b5ae'], // Muted sage glass
+    ['#f5f1e8', '#e1d7c7', '#c2b6a4'], // Warm limestone
+    ['#f2f2f0', '#dcdcd8', '#bebeb8'], // Stone concrete
+    ['#f6f2ea', '#e4dccd', '#c5bcac'], // Parchment plaster
+    ['#edf1f4', '#c9d4dc', '#a4b2bd'], // Harbour ink glass
+    ['#f8f6f0', '#e8e3d8', '#cbc4b6'], // Oyster paper
+    ['#f4ebe6', '#e0cec4', '#c0aba0']  // Terracotta stone
   ];
 
   // 6 curated awning / signage / trim palettes: [primary, secondary/stripe, glowHint]
   const ACCENT_PALETTES = [
-    ['#dc7f63', '#f7efe6', 'rgba(244, 158, 126, 0.42)'], // Coral terracotta
-    ['#57988d', '#edf5f2', 'rgba(122, 206, 192, 0.38)'], // Seafoam teal
-    ['#d4a359', '#faf3e4', 'rgba(255, 214, 130, 0.42)'], // Muted mustard amber
-    ['#526d88', '#e8eef2', 'rgba(154, 198, 224, 0.36)'], // Nordic navy
-    ['#75987f', '#eff4ee', 'rgba(162, 214, 174, 0.36)'], // Sage olive
-    ['#c67e8b', '#f8eef0', 'rgba(232, 166, 178, 0.38)']  // Dusty rose
+    ['#c4684b', '#f5f1ea', 'rgba(224, 148, 114, 0.42)'], // Terracotta ink
+    ['#005e3c', '#eef3ef', 'rgba(82, 183, 136, 0.40)'],  // HU Green
+    ['#b58a4a', '#f7f2e8', 'rgba(236, 198, 128, 0.42)'], // Drafting brass
+    ['#2c4257', '#eef1f3', 'rgba(140, 178, 206, 0.38)'], // Architectural navy
+    ['#5e7464', '#eff2ee', 'rgba(148, 196, 162, 0.38)'], // Sage olive
+    ['#7a5a58', '#f5efef', 'rgba(216, 162, 152, 0.38)']  // Muted oxblood
   ];
 
   const ARCHETYPES = {

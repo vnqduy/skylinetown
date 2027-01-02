@@ -1,6 +1,6 @@
 # SkylineTown
 
-A cozy **Nordic / Coastal Pastel** isometric city-builder diorama built with **pure zero-build HTML, CSS, and Canvas 2D**.
+A **Monospace × TRMNL (Architectural Ink)** isometric city-builder diorama built with **pure zero-build HTML, CSS, and Canvas 2D**.
 
 **Live Demo:** [https://vnqduy.github.io/skylinetown/](https://vnqduy.github.io/skylinetown/)
 
@@ -20,6 +20,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
 ## Changelog
+- **v1.4:** Monospace × TRMNL (v3.0) Architectural Ink restyle — zero-ornament hairline HUD, `IBM Plex Mono`, drafting-grid backdrop, matte foamcore cutaway slab, crisp ink linework, and unified palettes across all 54 archetypes
 - **v1.3:** 18 industrial building archetypes (`js/buildings_ind.js`)
 - **v1.2:** 18 commercial building archetypes (`js/buildings_com.js`)
 - **v1.1:** 18 residential building archetypes (`js/buildings_res.js`)
